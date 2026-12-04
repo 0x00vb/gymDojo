@@ -2,8 +2,6 @@
 //  AddExerciseView.swift
 //  strength-training
 //
-//  Create or edit an exercise: name, muscle group, and which days it is in.
-//
 
 import SwiftUI
 import SwiftData

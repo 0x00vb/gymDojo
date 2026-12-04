@@ -2,8 +2,7 @@
 //  DayEditorView.swift
 //  strength-training
 //
-//  Create or edit a workout day. Edits happen on a draft and are written on
-//  Save, so Cancel always leaves the day untouched.
+//  Edits go to a draft written only on Save, so Cancel never changes the day.
 //
 
 import SwiftUI
