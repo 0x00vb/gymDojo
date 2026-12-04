@@ -72,7 +72,8 @@ struct BackupService {
                                 }
                         )
                     },
-                dayID: s.day?.id
+                dayID: s.day?.id,
+                dayPalette: s.style.palette.rawValue
             )
         }
 
@@ -155,9 +156,11 @@ struct BackupService {
 
         // Re-insert sessions → exercise records → sets
         for sb in backup.sessions {
-            let day = sb.dayID.flatMap { dayByID[$0] } ?? dayByName[sb.dayType]
+            // v1 rows only know a name; v2 rows without an ID belonged to a since-deleted day.
+            let day = backup.workoutDays == nil ? dayByName[sb.dayType] : sb.dayID.flatMap { dayByID[$0] }
             let session = WorkoutSession(day: day, date: sb.date)
             session.dayName = sb.dayType
+            if let palette = sb.dayPalette { session.dayPaletteRaw = palette }
             session.id = sb.id
             session.notes = sb.notes
             session.isCompleted = sb.isCompleted
@@ -204,7 +207,11 @@ struct BackupService {
     /// v1 backups tagged rows Arms / Legs / Full Body. Rebuild those as days:
     /// Arms and Legs hold their tagged exercises, Full Body holds all of them.
     static func legacyDays(from backup: AppBackup) -> [WorkoutDayBackup] {
-        let ordered = backup.exercises.sorted { $0.sortOrder < $1.sortOrder }
+        // v1 numbered Arms and Legs separately, so order by day first, then position.
+        let rank = ["Arms": 0, "Legs": 1]
+        let ordered = backup.exercises.sorted {
+            (rank[$0.dayType] ?? 2, $0.sortOrder) < (rank[$1.dayType] ?? 2, $1.sortOrder)
+        }
         let legacy: [(name: String, palette: DayPalette)] = [("Arms", .rose), ("Legs", .blue), ("Full Body", .violet)]
         let used = Set(backup.exercises.map(\.dayType) + backup.sessions.map(\.dayType))
         return legacy.enumerated().compactMap { index, entry in

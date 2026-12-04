@@ -31,6 +31,11 @@ struct DayEditorView: View {
 
     private var canSave: Bool { !trimmedName.isEmpty && !nameTaken }
 
+    /// A day with an unfinished workout can't be deleted: the workout would lose its way back.
+    private var hasUnfinishedWorkout: Bool {
+        day?.sessions?.contains { !$0.isCompleted } ?? false
+    }
+
     var body: some View {
         VStack(spacing: 0) {
             SheetHeader(
@@ -58,6 +63,9 @@ struct DayEditorView: View {
                         }
                     }
                     .motion(Motion.snappy, value: nameTaken)
+                    .onChange(of: nameTaken) { _, taken in
+                        if taken { AccessibilityNotification.Announcement("Name already used").post() }
+                    }
                     .plainRow(top: 4)
 
                     VStack(alignment: .leading, spacing: 10) {
@@ -124,15 +132,23 @@ struct DayEditorView: View {
                 }
 
                 if day != nil {
-                    Button(role: .destructive) {
-                        confirmDelete = true
-                    } label: {
-                        Text("Delete day")
-                            .font(.uplift.text(16, weight: .medium))
-                            .foregroundStyle(Color.uplift.down)
-                            .frame(maxWidth: .infinity, minHeight: 44)
+                    VStack(spacing: 4) {
+                        Button(role: .destructive) {
+                            confirmDelete = true
+                        } label: {
+                            Text("Delete day")
+                                .font(.uplift.text(16, weight: .medium))
+                                .foregroundStyle(hasUnfinishedWorkout ? Color.uplift.fgDim : Color.uplift.down)
+                                .frame(maxWidth: .infinity, minHeight: 44)
+                        }
+                        .buttonStyle(.neuPress)
+                        .disabled(hasUnfinishedWorkout)
+                        if hasUnfinishedWorkout {
+                            Text("Finish or cancel this day's workout first.")
+                                .font(.uplift.text(13, weight: .medium))
+                                .foregroundStyle(Color.uplift.fgMuted)
+                        }
                     }
-                    .buttonStyle(.neuPress)
                     .plainRow(top: 28)
                 }
             }
@@ -203,6 +219,7 @@ struct DayEditorView: View {
 /// Six swatches; the chosen one sits in a ring.
 struct PalettePicker: View {
     @Binding var selection: DayPalette
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         HStack(spacing: 0) {
@@ -219,7 +236,7 @@ struct PalettePicker: View {
                         .overlay {
                             Circle().strokeBorder(palette.ink.opacity(isOn ? 0.9 : 0), lineWidth: 2)
                         }
-                        .scaleEffect(isOn ? 1 : 0.9)
+                        .scaleEffect(isOn || reduceMotion ? 1 : 0.9)
                         .frame(maxWidth: .infinity, minHeight: 48)
                         .contentShape(Rectangle())
                 }

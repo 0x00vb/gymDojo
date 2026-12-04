@@ -73,9 +73,9 @@ struct ExercisePicker: View {
         .presentationDetents([.large])
         .presentationDragIndicator(.visible)
         .sheet(isPresented: $showNewExercise) {
-            AddExerciseView { created in
+            AddExerciseView(onSaved: { created in
                 selectedIDs.append(created.id)
-            }
+            }, showsDays: false)
         }
     }
 
@@ -171,18 +171,19 @@ struct ExercisePicker: View {
 /// Selection mark: an empty well that fills with the accent and a check.
 struct CheckMark: View {
     let isOn: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         ZStack {
             Circle().fill(.neuInset)
             Circle()
                 .fill(Color.uplift.accent)
-                .scaleEffect(isOn ? 1 : 0.4)
+                .scaleEffect(isOn || reduceMotion ? 1 : 0.4)
                 .opacity(isOn ? 1 : 0)
             Image(systemName: "checkmark")
                 .font(.system(size: 11, weight: .bold))
                 .foregroundStyle(Color.uplift.onAccent)
-                .scaleEffect(isOn ? 1 : 0.6)
+                .scaleEffect(isOn || reduceMotion ? 1 : 0.6)
                 .opacity(isOn ? 1 : 0)
         }
         .frame(width: 24, height: 24)

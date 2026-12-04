@@ -63,9 +63,6 @@ final class WorkoutDay {
         for (id, entry) in existing where !wanted.contains(id) {
             context.delete(entry)
         }
-        for entry in entries ?? [] where entry.exercise == nil {
-            context.delete(entry)
-        }
         for (index, exercise) in exercises.enumerated() {
             if let entry = existing[exercise.id] {
                 entry.sortOrder = index

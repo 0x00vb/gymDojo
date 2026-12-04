@@ -17,8 +17,14 @@ final class TodayViewModel {
     /// Priority: suspended session's day → most recent session's day → first day.
     func syncSelection(days: [WorkoutDay], suspended: WorkoutSession?, mostRecent: WorkoutSession?) {
         let ids = Set(days.map(\.id))
-        let candidates = [suspended?.day?.id, mostRecent?.day?.id, selectedDayID, days.first?.id]
+        let candidates = [suspended?.day?.id, mostRecent?.day?.id, days.first?.id]
         selectedDayID = candidates.compactMap { $0 }.first { ids.contains($0) }
+    }
+
+    /// After days are added, removed or reordered: keep the user's pick if it still exists.
+    func keepSelection(days: [WorkoutDay]) {
+        if let id = selectedDayID, days.contains(where: { $0.id == id }) { return }
+        selectedDayID = days.first?.id
     }
 
     /// Fetch the duration string for each day's most recent HK-backed session.

@@ -11,6 +11,7 @@ struct ExerciseLibraryView: View {
     @Query(sort: \Exercise.sortOrder) private var allExercises: [Exercise]
     @State private var showAddSheet = false
     @State private var editing: Exercise?
+    @State private var deleting: Exercise?
     @State private var searchText = ""
 
     private var groups: [(muscle: String, exercises: [Exercise])] {
@@ -24,6 +25,16 @@ struct ExerciseLibraryView: View {
             byMuscle[muscle, default: []].append(exercise)
         }
         return order.map { ($0, byMuscle[$0] ?? []) }
+    }
+
+    private var deleteMessage: String {
+        guard let deleting else { return "" }
+        let days = deleting.days.map(\.name)
+        let sets = deleting.recordsArray.reduce(0) { $0 + $1.setsArray.count }
+        var parts: [String] = []
+        if !days.isEmpty { parts.append("It leaves \(days.joined(separator: ", ")).") }
+        if sets > 0 { parts.append("Its \(sets) logged set\(sets == 1 ? "" : "s") will be deleted.") }
+        return parts.isEmpty ? "This can't be undone." : parts.joined(separator: " ") + " This can't be undone."
     }
 
     var body: some View {
@@ -48,10 +59,7 @@ struct ExerciseLibraryView: View {
                             .listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: 0, trailing: 20))
                         }
                         .onDelete { indexSet in
-                            for index in indexSet where group.exercises[index].isCustom {
-                                modelContext.delete(group.exercises[index])
-                            }
-                            try? modelContext.save()
+                            deleting = indexSet.map { group.exercises[$0] }.first { $0.isCustom }
                         }
                     } header: {
                         Text(group.muscle)
@@ -91,6 +99,19 @@ struct ExerciseLibraryView: View {
             }
             .sheet(item: $editing) { exercise in
                 AddExerciseView(editing: exercise)
+            }
+            .confirmationDialog(
+                "Delete \(deleting?.name ?? "exercise")?",
+                isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }),
+                titleVisibility: .visible
+            ) {
+                Button("Delete", role: .destructive) {
+                    if let deleting { modelContext.delete(deleting) }
+                    try? modelContext.save()
+                    deleting = nil
+                }
+            } message: {
+                Text(deleteMessage)
             }
         }
     }

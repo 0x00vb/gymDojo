@@ -10,6 +10,8 @@ struct AddExerciseView: View {
     var editing: Exercise? = nil
     var preselectedDayIDs: Set<UUID> = []
     var onSaved: ((Exercise) -> Void)? = nil
+    /// Off when opened from a picker: the day being edited decides membership on its own Save.
+    var showsDays = true
 
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
@@ -22,6 +24,10 @@ struct AddExerciseView: View {
     @FocusState private var nameFocused: Bool
 
     private var trimmedName: String { name.trimmingCharacters(in: .whitespaces) }
+
+    private var nameTaken: Bool {
+        allExercises.contains { $0.id != editing?.id && $0.name.caseInsensitiveCompare(trimmedName) == .orderedSame }
+    }
 
     /// Existing muscle groups not already typed, as one-tap fills.
     private var muscleSuggestions: [String] {
@@ -38,18 +44,28 @@ struct AddExerciseView: View {
             SheetHeader(
                 title: editing == nil ? "New exercise" : "Edit exercise",
                 confirm: editing == nil ? "Add" : "Save",
-                canConfirm: !trimmedName.isEmpty,
+                canConfirm: !trimmedName.isEmpty && !nameTaken,
                 onCancel: { dismiss() },
                 onConfirm: save
             )
 
             ScrollView {
                 VStack(alignment: .leading, spacing: 22) {
-                    FormField("Name") {
-                        TextField("Hammer Curl", text: $name)
-                            .focused($nameFocused)
-                            .submitLabel(.next)
+                    VStack(alignment: .leading, spacing: 8) {
+                        FormField("Name") {
+                            TextField("Hammer Curl", text: $name)
+                                .focused($nameFocused)
+                                .submitLabel(.next)
+                        }
+                        if nameTaken {
+                            Text("\(trimmedName) is already in your library.")
+                                .font(.uplift.text(13, weight: .medium))
+                                .foregroundStyle(Color.uplift.down)
+                                .padding(.leading, 4)
+                                .settleTransition()
+                        }
                     }
+                    .motion(Motion.snappy, value: nameTaken)
 
                     VStack(alignment: .leading, spacing: 10) {
                         FormField("Muscle group") {
@@ -72,7 +88,7 @@ struct AddExerciseView: View {
                         }
                     }
 
-                    if !days.isEmpty {
+                    if showsDays, !days.isEmpty {
                         VStack(alignment: .leading, spacing: 10) {
                             FormLabel("Days")
                             FlowLayout(spacing: 10) {
@@ -124,7 +140,7 @@ struct AddExerciseView: View {
         exercise.name = trimmedName
         exercise.muscleGroup = muscleGroup.trimmingCharacters(in: .whitespaces)
 
-        for day in days {
+        for day in days where showsDays {
             let current = day.orderedExercises
             let isIn = current.contains { $0.id == exercise.id }
             if dayIDs.contains(day.id), !isIn {

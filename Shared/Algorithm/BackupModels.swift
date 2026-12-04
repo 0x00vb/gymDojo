@@ -43,6 +43,8 @@ struct WorkoutSessionBackup: Codable {
     let exerciseRecords: [ExerciseRecordBackup]
     /// v2+: the day this session belonged to. `dayType` holds that day's name.
     var dayID: UUID? = nil
+    /// v2+: the day's color when the session was logged.
+    var dayPalette: Int? = nil
 }
 
 struct ExerciseRecordBackup: Codable {

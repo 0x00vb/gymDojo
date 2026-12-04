@@ -127,20 +127,32 @@ private struct HistoryContent: View {
         }
     }
 
+    /// Current days first, then names that only past sessions carry (renamed or deleted days).
+    private var filterNames: [String] {
+        var names = days.map(\.name)
+        for session in sessions where !names.contains(session.style.name) && !session.style.name.isEmpty {
+            names.append(session.style.name)
+        }
+        return names
+    }
+
     private var filterChips: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
                 FilterChip(label: "All", isSelected: viewModel.filterDayName == nil) {
                     viewModel.filterDayName = nil
                 }
-                ForEach(days) { day in
-                    FilterChip(label: day.name, isSelected: viewModel.filterDayName == day.name) {
-                        viewModel.filterDayName = day.name
+                ForEach(filterNames, id: \.self) { name in
+                    FilterChip(label: name, isSelected: viewModel.filterDayName == name) {
+                        withMotion(Motion.snappy) { viewModel.filterDayName = name }
                     }
                 }
             }
         }
         .scrollClipDisabled()   // let the chips' soft shadows show
+        .onChange(of: filterNames) { _, names in
+            if let filter = viewModel.filterDayName, !names.contains(filter) { viewModel.filterDayName = nil }
+        }
     }
 }
 

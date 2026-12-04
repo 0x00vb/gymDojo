@@ -39,7 +39,8 @@ struct DayPickerCard: View {
                                 .padding(.top, 2)
                         }
                     }
-                    Spacer(minLength: 0)
+                    Spacer(minLength: 8)
+                    CheckMark(isOn: isSelected)
                 }
                 .padding(.leading, 14)
                 .padding(.vertical, 14)
@@ -74,7 +75,7 @@ struct DayPickerCard: View {
 
     private var accessibilityText: String {
         var parts = [style.name, subtitle]
-        if let inProgressCount { parts.append("\(inProgressCount) exercises in progress") }
+        if let inProgressCount { parts.append("\(inProgressCount) exercise\(inProgressCount == 1 ? "" : "s") in progress") }
         return parts.joined(separator: ", ")
     }
 }

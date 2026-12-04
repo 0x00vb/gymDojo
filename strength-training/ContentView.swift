@@ -50,6 +50,7 @@ struct ContentView: View {
             SeedData.deduplicateExercises(context: modelContext)
             SeedData.seedIfNeeded(context: modelContext)
             SeedData.seedDaysIfNeeded(context: modelContext)
+            SeedData.deduplicateDays(context: modelContext)
             if workoutViewModel == nil {
                 workoutViewModel = WorkoutViewModel(modelContext: modelContext, healthKitService: healthKitService)
             }

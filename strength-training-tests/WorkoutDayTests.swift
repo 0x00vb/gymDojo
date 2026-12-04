@@ -159,4 +159,50 @@ final class WorkoutDayTests: XCTestCase {
         let session = try XCTUnwrap(context.fetch(FetchDescriptor<WorkoutSession>()).first)
         XCTAssertEqual(session.day?.name, "Legs")
     }
+
+    func test_dedupingExercises_movesDayMembershipToTheKeeper() throws {
+        let rowA = exercise("Row", muscle: "Back")
+        let rowB = exercise("row", muscle: "Back")
+        let curl = exercise("Curl", muscle: "Biceps")
+        let pull = day("Pull", [rowB, curl])
+        let session = WorkoutSession(day: pull)
+        context.insert(session)
+        let record = ExerciseRecord(trainingMode: .highWeightLowReps)
+        context.insert(record)
+        record.exercise = rowA
+        record.session = session
+        try context.save()
+
+        SeedData.deduplicateExercises(context: context)
+
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<Exercise>()), 2)
+        XCTAssertEqual(pull.orderedExercises.map(\.name), ["Row", "Curl"])
+        XCTAssertTrue(pull.orderedExercises.first === rowA)
+    }
+
+    func test_dedupingDays_mergesExercisesAndSessions() throws {
+        let bench = exercise("Bench"), fly = exercise("Fly")
+        let pushA = day("Push", [bench])
+        let pushB = day("push", [fly, bench])
+        let session = WorkoutSession(day: pushB)
+        context.insert(session)
+        try context.save()
+
+        SeedData.deduplicateDays(context: context)
+
+        let days = try context.fetch(FetchDescriptor<WorkoutDay>())
+        XCTAssertEqual(days.count, 1)
+        XCTAssertTrue(days[0] === pushB)
+        XCTAssertEqual(Set(days[0].orderedExercises.map(\.name)), ["Bench", "Fly"])
+        XCTAssertEqual(session.day?.id, pushB.id)
+        _ = pushA
+    }
+
+    func test_seedDays_skipsAStoreThatAlreadyHasHistory() throws {
+        UserDefaults.standard.removeObject(forKey: "hasSeededDays")
+        context.insert(WorkoutSession(day: nil))
+        try context.save()
+        SeedData.seedDaysIfNeeded(context: context)
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<WorkoutDay>()), 0)
+    }
 }

@@ -45,10 +45,40 @@ struct SeedData {
                 for record in duplicate.recordsArray {
                     record.exercise = keeper
                 }
+                for day in duplicate.days {
+                    let list = day.orderedExercises.map { $0.id == duplicate.id ? keeper : $0 }
+                    var seen = Set<UUID>()
+                    day.setExercises(list.filter { seen.insert($0.id).inserted }, in: context)
+                }
                 context.delete(duplicate)
             }
         }
         try? context.save()
+    }
+
+    /// Two devices can each create "Push" before iCloud merges them. Keep the one
+    /// with the most sessions, fold the others' exercises and sessions into it.
+    static func deduplicateDays(context: ModelContext) {
+        let days = (try? context.fetch(FetchDescriptor<WorkoutDay>(sortBy: [SortDescriptor(\.sortOrder)]))) ?? []
+        let groups = Dictionary(grouping: days) { $0.name.lowercased() }
+        var changed = false
+        for (_, group) in groups where group.count > 1 {
+            let sorted = group.sorted { ($0.sessions ?? []).count > ($1.sessions ?? []).count }
+            let keeper = sorted[0]
+            var exercises = keeper.orderedExercises
+            for duplicate in sorted.dropFirst() {
+                for exercise in duplicate.orderedExercises where !exercises.contains(where: { $0.id == exercise.id }) {
+                    exercises.append(exercise)
+                }
+                for session in duplicate.sessions ?? [] {
+                    session.day = keeper
+                }
+                context.delete(duplicate)
+            }
+            keeper.setExercises(exercises, in: context)
+            changed = true
+        }
+        if changed { try? context.save() }
     }
 
     static func seedIfNeeded(context: ModelContext) {
@@ -94,7 +124,10 @@ struct SeedData {
     static func seedDaysIfNeeded(context: ModelContext) {
         guard !UserDefaults.standard.bool(forKey: "hasSeededDays") else { return }
         defer { UserDefaults.standard.set(true, forKey: "hasSeededDays") }
-        guard ((try? context.fetchCount(FetchDescriptor<WorkoutDay>())) ?? 0) == 0 else { return }
+        // Only a store with no history at all; anything else may be iCloud data still arriving.
+        guard ((try? context.fetchCount(FetchDescriptor<WorkoutDay>())) ?? 0) == 0,
+              ((try? context.fetchCount(FetchDescriptor<WorkoutSession>())) ?? 0) == 0
+        else { return }
 
         let exercises = (try? context.fetch(FetchDescriptor<Exercise>())) ?? []
         let byName = Dictionary(exercises.map { ($0.name, $0) }, uniquingKeysWith: { first, _ in first })

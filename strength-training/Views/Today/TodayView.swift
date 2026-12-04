@@ -67,7 +67,7 @@ struct TodayView: View {
             todayVM.syncSelection(days: days, suspended: workoutVM.suspendedSession, mostRecent: mostRecent)
         }
         .onChange(of: days.map(\.id)) {
-            todayVM.syncSelection(days: days, suspended: workoutVM.suspendedSession, mostRecent: mostRecent)
+            todayVM.keepSelection(days: days)
         }
         .sheet(item: $editingDay) { day in
             DayEditorView(day: day)
@@ -213,14 +213,24 @@ struct TodayView: View {
         workoutVM.suspendedSession?.day?.id == todayVM.selectedDayID
     }
 
+    private var selectedDayIsEmpty: Bool {
+        selectedDay?.orderedExercises.isEmpty ?? false
+    }
+
     private var startButton: some View {
         Button {
-            startTapped()
+            if selectedDayIsEmpty, !isResume {
+                editingDay = selectedDay
+            } else {
+                startTapped()
+            }
         } label: {
             HStack(spacing: 8) {
                 Image(systemName: isResume ? "arrow.right" : "bolt.fill")
                     .font(.system(size: 16, weight: .semibold))
-                Text(isResume ? "Resume" : "Start \(selectedDay?.name ?? "workout")")
+                Text(isResume ? "Resume" : selectedDayIsEmpty
+                     ? "Add exercises to \(selectedDay?.name ?? "this day")"
+                     : "Start \(selectedDay?.name ?? "workout")")
                     .contentTransition(.interpolate)
                     .font(.uplift.text(16, weight: .semibold))
                     .kerning(-0.2)
