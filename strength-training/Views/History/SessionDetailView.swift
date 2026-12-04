@@ -107,7 +107,7 @@ struct SessionDetailView: View {
     private var prCallout: some View {
         HStack(spacing: 12) {
             ZStack {
-                Circle().fill(Color.uplift.pr.opacity(0.18))
+                Circle().fill(Color.uplift.prGlow.opacity(0.18))
                 Image(systemName: "trophy.fill")
                     .font(.system(size: 18))
                     .foregroundStyle(Color.uplift.pr)
@@ -129,7 +129,7 @@ struct SessionDetailView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background {
             RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .fill(Color.uplift.pr.opacity(0.10))
+                .fill(Color.uplift.prGlow.opacity(0.10))
         }
     }
 

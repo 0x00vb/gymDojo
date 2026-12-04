@@ -78,7 +78,7 @@ struct EffortRatingView: View {
                         let isSelected = selectedRating == index
 
                         RoundedRectangle(cornerRadius: 8)
-                            .fill(isSelected ? EffortScale.color(for: index) : Color.uplift.surface2)
+                            .fill(isSelected ? AnyShapeStyle(EffortScale.color(for: index)) : AnyShapeStyle(.neuInset))
                             .frame(width: barWidth, height: height)
                             .overlay(alignment: .center) {
                                 if isSelected {

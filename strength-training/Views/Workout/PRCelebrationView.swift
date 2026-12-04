@@ -20,7 +20,7 @@ struct PRCelebrationView: View {
             // Amber radial backdrop over the elevated background
             Color.uplift.bgElev.ignoresSafeArea()
             RadialGradient(
-                colors: [Color.uplift.pr.opacity(0.42), .clear],
+                colors: [Color.uplift.prGlow.opacity(0.42), .clear],
                 center: UnitPoint(x: 0.5, y: 0.3),
                 startRadius: 0, endRadius: 360
             )
@@ -46,14 +46,14 @@ struct PRCelebrationView: View {
                     Circle()
                         .fill(
                             RadialGradient(
-                                colors: [Color.uplift.pr.opacity(0.5), .clear],
+                                colors: [Color.uplift.prGlow.opacity(0.5), .clear],
                                 center: .center, startRadius: 0, endRadius: 60
                             )
                         )
                         .frame(width: 120, height: 120)
                         .scaleEffect(appeared ? 1 : 0.4)
                     ZStack {
-                        Circle().fill(Color.uplift.pr.opacity(0.18))
+                        Circle().fill(Color.uplift.prGlow.opacity(0.18))
                         Image(systemName: "trophy.fill")
                             .font(.system(size: 36))
                             .foregroundStyle(Color.uplift.pr)

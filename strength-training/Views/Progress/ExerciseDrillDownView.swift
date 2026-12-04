@@ -119,7 +119,7 @@ private struct DrillDownContent: View {
         if let best = viewModel.personalBestSet {
             HStack(spacing: 14) {
                 ZStack {
-                    Circle().fill(Color.uplift.pr.opacity(0.16))
+                    Circle().fill(Color.uplift.prGlow.opacity(0.16))
                     Image(systemName: "trophy.fill")
                         .font(.system(size: 20))
                         .foregroundStyle(Color.uplift.pr)

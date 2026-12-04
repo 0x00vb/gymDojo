@@ -42,7 +42,7 @@ extension Color {
         // Foreground
         static let fg = Color(light: Color(hex: 0x141821), dark: Color(hex: 0xF2F4F8))
         static let fgMuted = Color(light: Color(hex: 0x141821, opacity: 0.66), dark: Color(hex: 0xEBEBF5, opacity: 0.64))
-        static let fgDim = Color(light: Color(hex: 0x141821, opacity: 0.52), dark: Color(hex: 0xEBEBF5, opacity: 0.40))
+        static let fgDim = Color(light: Color(hex: 0x141821, opacity: 0.62), dark: Color(hex: 0xEBEBF5, opacity: 0.52))
         static let fgFaint = Color(light: Color(hex: 0x141821, opacity: 0.16), dark: Color(hex: 0xEBEBF5, opacity: 0.14))
 
         // Primary (ice)
@@ -72,11 +72,12 @@ extension Color {
         static let down = Color(light: Color(hex: 0xC42847), dark: Color(hex: 0xFB7185))
         static let flat = Color(light: Color(hex: 0x141821, opacity: 0.5), dark: Color(hex: 0xEBEBF5, opacity: 0.5))
         static let pr = Color(light: Color(hex: 0x8A5100), dark: Color(hex: 0xFFB547))   // trophies, PR badges
+        static let prGlow = Color(hex: 0xFFB547)   // washes and halos; `pr` is darkened for text in light mode
 
         // Apple Health (HK-sourced UI only)
-        static let ahGreen = Color(light: Color(hex: 0x1E8E3E), dark: Color(hex: 0x30D158))
+        static let ahGreen = Color(light: Color(hex: 0x16703A), dark: Color(hex: 0x30D158))
         static let ahRed = Color(light: Color(hex: 0xD70F3C), dark: Color(hex: 0xFF375F))
-        static let kcalFlame = Color(light: Color(hex: 0xC46A00), dark: Color(hex: 0xFF9F0A))
+        static let kcalFlame = Color(light: Color(hex: 0x9A5200), dark: Color(hex: 0xFF9F0A))
 
         // Misc
         static let customBadge = kcalFlame   // library CUSTOM tag

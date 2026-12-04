@@ -33,7 +33,9 @@ struct UpliftStepper: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @State private var holdTask: Task<Void, Never>?
-    @State private var pressedSymbol: String?
+    // GestureState resets when the system cancels the touch (call, alert, sheet),
+    // which onEnded never sees; the hold stops on that reset, so it can't run away.
+    @GestureState private var pressedSymbol: String?
 
     private var isTarget: Bool { targetDelta != nil }
 
@@ -138,14 +140,11 @@ struct UpliftStepper: View {
             .accessibilityAction { action() }   // VoiceOver double-tap: one discrete step
             .gesture(
                 DragGesture(minimumDistance: 0)
-                    .onChanged { _ in
-                        if holdTask == nil {
-                            pressedSymbol = symbol
-                            startHold(action)
-                        }
-                    }
-                    .onEnded { _ in stopHold() }
+                    .updating($pressedSymbol) { _, state, _ in state = symbol }
             )
+            .onChange(of: pressedSymbol == symbol) { _, isPressed in
+                if isPressed { startHold(action) } else { stopHold() }
+            }
     }
 
     private func adjust(by direction: Double) {
@@ -159,6 +158,7 @@ struct UpliftStepper: View {
     }
 
     private func startHold(_ action: @escaping () -> Void) {
+        holdTask?.cancel()
         action()   // fire once immediately
         holdTask = Task { @MainActor in
             try? await Task.sleep(for: .milliseconds(400))
@@ -172,7 +172,6 @@ struct UpliftStepper: View {
     private func stopHold() {
         holdTask?.cancel()
         holdTask = nil
-        pressedSymbol = nil
     }
 }
 

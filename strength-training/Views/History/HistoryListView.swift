@@ -139,6 +139,7 @@ private struct HistoryContent: View {
                 }
             }
         }
+        .scrollClipDisabled()   // let the chips' soft shadows show
     }
 }
 

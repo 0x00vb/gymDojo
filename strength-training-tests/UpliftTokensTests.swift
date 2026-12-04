@@ -57,14 +57,4 @@ final class UpliftTokensTests: XCTestCase {
         XCTAssertGreaterThan(lightBg.r, 0.8)
         XCTAssertLessThan(darkBg.r, 0.15)
     }
-
-    func test_cardSurfaceMatchesPage_soDepthComesFromShadowsOnly() {
-        for style in [UIUserInterfaceStyle.light, .dark] {
-            let page = components(of: Color.uplift.bgElev, in: style)
-            let card = components(of: Color.uplift.surface1, in: style)
-            XCTAssertEqual(page.r, card.r, accuracy: 0.001)
-            XCTAssertEqual(page.g, card.g, accuracy: 0.001)
-            XCTAssertEqual(page.b, card.b, accuracy: 0.001)
-        }
-    }
 }

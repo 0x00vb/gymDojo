@@ -47,6 +47,10 @@ struct UpliftSegmentedControl: View {
                         // entering and leaving thumbs crossfade in the same transaction.
                         RoundedRectangle(cornerRadius: 9, style: .continuous)
                             .fill(.neuRaised)
+                            .overlay {
+                                RoundedRectangle(cornerRadius: 9, style: .continuous)
+                                    .fill(Color.uplift.surface3)
+                            }
                             .opacity(isActive ? 1 : 0)
                     }
                     .contentShape(RoundedRectangle(cornerRadius: 9, style: .continuous))

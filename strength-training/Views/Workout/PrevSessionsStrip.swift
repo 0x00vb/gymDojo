@@ -22,6 +22,7 @@ struct PrevSessionsStrip: View {
                     }
                 }
                 .padding(.horizontal, 20)
+                .padding(.vertical, 14)
             }
             .defaultScrollAnchor(.trailing)
             .mask {
@@ -36,6 +37,7 @@ struct PrevSessionsStrip: View {
                     startPoint: .leading, endPoint: .trailing
                 )
             }
+            .padding(.vertical, -14)
         }
     }
 
