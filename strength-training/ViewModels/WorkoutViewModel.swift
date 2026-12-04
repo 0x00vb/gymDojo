@@ -93,6 +93,13 @@ final class WorkoutViewModel {
         descriptor.fetchLimit = 1
 
         activeSession = try? modelContext.fetch(descriptor).first
+        if activeSession == nil {
+            endLiveActivity()
+        }
+    }
+
+    private func endLiveActivity() {
+        Task { await WorkoutLiveActivityService.shared.end() }
     }
 
     /// Auto-complete any sessions from previous days that were never finished.
@@ -115,6 +122,7 @@ final class WorkoutViewModel {
     }
 
     func startSession(day: WorkoutDay) {
+        endLiveActivity()
         // Resume a suspended session of the same day
         if let suspended = suspendedSession, suspended.day?.id == day.id {
             activeSession = suspended
@@ -142,12 +150,14 @@ final class WorkoutViewModel {
     func suspendSession() {
         suspendedSession = activeSession
         activeSession = nil
+        endLiveActivity()
         healthKitService.pauseWorkout()
     }
 
     /// Discard the suspended session and immediately start a new one.
     /// HealthKit disposal follows the >= 5 min threshold logic.
     func abandonSuspendedAndStart(day: WorkoutDay) {
+        endLiveActivity()
         if let suspended = suspendedSession {
             modelContext.delete(suspended)
             try? modelContext.save()
@@ -161,6 +171,7 @@ final class WorkoutViewModel {
 
     /// Cancel and delete the suspended session entirely.
     func cancelSuspendedSession() {
+        endLiveActivity()
         if let suspended = suspendedSession {
             modelContext.delete(suspended)
             try? modelContext.save()
@@ -227,6 +238,7 @@ final class WorkoutViewModel {
         case .cancelOnly:
             break
         case .replaceWith(let day):
+            endLiveActivity()
             let session = WorkoutSession(day: day)
             modelContext.insert(session)
             try? modelContext.save()
@@ -245,6 +257,7 @@ final class WorkoutViewModel {
         // The summary's Done/View Details handlers clear it so no intermediate
         // screens flash.
         try? modelContext.save()
+        endLiveActivity()
         HapticService.workoutCompleted()
         Task {
             let uuid = await healthKitService.endWorkout()

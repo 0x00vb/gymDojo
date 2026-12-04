@@ -68,6 +68,11 @@ struct ContentView: View {
                 _ = await healthKitService.requestAuthorization()
             }
         }
+        .onOpenURL { url in
+            if url.scheme == "uplift", url.host == "workout" {
+                selectedTab = "workout"
+            }
+        }
     }
 }
 

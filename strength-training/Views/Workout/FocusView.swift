@@ -55,9 +55,11 @@ struct FocusView: View {
                         .padding(.bottom, 14)
                         .reveal(delay: 0.06)
                     FocusSetsCard(sets: loggedSets) { set in
+                        let countBefore = loggedSets.count
                         withMotion(Motion.smooth) {
                             workoutVM.deleteSet(set, from: exercise)
                         }
+                        updateLiveActivity(setNumber: max(0, countBefore - 1))
                     }
                     .padding(.horizontal, 20)
                     .reveal(delay: 0.1)
@@ -105,11 +107,56 @@ struct FocusView: View {
         }
         .onAppear {
             if focusVM == nil {
-                focusVM = FocusViewModel(prefill: currentPrefill(), unit: weightUnit)
+                let vm = FocusViewModel(prefill: currentPrefill(), unit: weightUnit)
+                focusVM = vm
+                updateLiveActivity(restStartedAt: vm.restAnchor)
+            } else {
+                updateLiveActivity()
             }
         }
         .onChange(of: workoutVM.selectedMode) {
             focusVM?.apply(prefill: currentPrefill(), unit: weightUnit)
+            updateLiveActivity()
+        }
+    }
+
+    // MARK: - Live Activity
+
+    /// Planned exercises plus anything added during this session, in the same
+    /// order the workout list uses.
+    private var sessionExercises: [Exercise] {
+        guard let session = workoutVM.activeSession else { return [] }
+        let planned = session.day?.orderedExercises ?? []
+        let plannedIDs = Set(planned.map(\.id))
+        let added = session.exerciseRecordsArray
+            .sorted { $0.sortOrder < $1.sortOrder }
+            .compactMap(\.exercise)
+            .filter { !plannedIDs.contains($0.id) }
+        return planned + added
+    }
+
+    private func updateLiveActivity(restStartedAt: Date? = nil, setNumber: Int? = nil) {
+        guard let session = workoutVM.activeSession else { return }
+        let list = sessionExercises
+        guard !list.isEmpty else { return }
+
+        let index = (list.firstIndex(where: { $0.id == exercise.id }) ?? 0) + 1
+        let next = index < list.count ? list[index] : nil
+        let sets = setNumber ?? workoutVM.currentRecord(for: exercise)?.setsArray.count ?? 0
+        let anchor = restStartedAt ?? focusVM?.restAnchor ?? .now
+
+        Task {
+            await WorkoutLiveActivityService.shared.startOrUpdate(
+                sessionID: session.id,
+                dayName: session.style.name,
+                paletteRaw: session.style.palette.rawValue,
+                currentExercise: exercise.name,
+                nextExercise: next?.name,
+                exerciseIndex: index,
+                totalExercises: list.count,
+                setNumber: sets,
+                restStartedAt: anchor
+            )
         }
     }
 
@@ -252,8 +299,10 @@ struct FocusView: View {
     }
 
     private func logSet(_ focusVM: FocusViewModel) {
+        let setsBefore = workoutVM.currentRecord(for: exercise)?.setsArray.count ?? 0
         workoutVM.addSet(exercise: exercise, weight: focusVM.weight, reps: Int(focusVM.reps))
         focusVM.setLogged()
+        updateLiveActivity(restStartedAt: focusVM.restAnchor, setNumber: setsBefore + 1)
     }
 }
 
