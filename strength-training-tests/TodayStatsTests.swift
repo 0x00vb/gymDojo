@@ -44,27 +44,30 @@ final class TodayStatsTests: XCTestCase {
 
     // MARK: - weekCells (Monday-start week)
 
+    private let push = DayStyle(name: "Push", palette: .rose)
+    private let legs = DayStyle(name: "Legs", palette: .green)
+
     func test_weekCells_marksTrainedDaysAndToday() {
         // Week of Mon 2026-06-08 … Sun 2026-06-14; now = Wed 6/10
-        let sessions: [(date: Date, dayType: DayType)] = [
-            (day(2026, 6, 8), .arms),    // Monday
-            (day(2026, 6, 10, hour: 7), .legs),  // Wednesday (today)
+        let sessions: [(date: Date, style: DayStyle)] = [
+            (day(2026, 6, 8), push),    // Monday
+            (day(2026, 6, 10, hour: 7), legs),  // Wednesday (today)
         ]
         let cells = TodayStats.weekCells(sessions: sessions, now: wednesdayNoon, calendar: calendar)
 
         XCTAssertEqual(cells.count, 7)
         XCTAssertEqual(cells.map(\.letter), ["M", "T", "W", "T", "F", "S", "S"])
-        XCTAssertEqual(cells[0].trained, .arms)        // Monday trained
+        XCTAssertEqual(cells[0].trained, push)        // Monday trained
         XCTAssertFalse(cells[0].isToday)
         XCTAssertNil(cells[1].trained)                 // Tuesday rest
-        XCTAssertEqual(cells[2].trained, .legs)        // Wednesday trained
+        XCTAssertEqual(cells[2].trained, legs)        // Wednesday trained
         XCTAssertTrue(cells[2].isToday)
         XCTAssertNil(cells[6].trained)                 // Sunday rest
     }
 
     func test_weekCells_ignoresSessionsOutsideCurrentWeek() {
-        let sessions: [(date: Date, dayType: DayType)] = [
-            (day(2026, 6, 7), .arms),    // Sunday of PREVIOUS week
+        let sessions: [(date: Date, style: DayStyle)] = [
+            (day(2026, 6, 7), push),    // Sunday of PREVIOUS week
         ]
         let cells = TodayStats.weekCells(sessions: sessions, now: wednesdayNoon, calendar: calendar)
         XCTAssertTrue(cells.allSatisfy { $0.trained == nil })

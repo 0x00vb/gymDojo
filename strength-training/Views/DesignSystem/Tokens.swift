@@ -55,14 +55,6 @@ extension Color {
         static let weightTint = accent
         static let repsTint = fg
 
-        // Day types
-        static let armsInk = Color(light: Color(hex: 0xB81F57), dark: Color(hex: 0xFF4D88))
-        static let armsWash = Color(light: Color(hex: 0xB81F57, opacity: 0.12), dark: Color(hex: 0xFF4D88, opacity: 0.14))
-        static let legsInk = Color(light: Color(hex: 0x1A5FC8), dark: Color(hex: 0x3F9CFF))
-        static let legsWash = Color(light: Color(hex: 0x1A5FC8, opacity: 0.12), dark: Color(hex: 0x3F9CFF, opacity: 0.14))
-        static let fullInk = Color(light: Color(hex: 0x7A2FC8), dark: Color(hex: 0xB569FF))
-        static let fullWash = Color(light: Color(hex: 0x7A2FC8, opacity: 0.12), dark: Color(hex: 0xB569FF, opacity: 0.14))
-
         // Training mode
         static let strength = fg
         static let endurance = Color(light: Color(hex: 0xA6470C), dark: Color(hex: 0xFF8B47))
@@ -84,22 +76,19 @@ extension Color {
     }
 }
 
-extension DayType {
-    /// Vivid identity color for this day type.
-    var upliftInk: Color {
+extension DayPalette {
+    /// Identity color for a day: badges, progress bars, calendar cells.
+    var ink: Color {
         switch self {
-        case .arms: .uplift.armsInk
-        case .legs: .uplift.legsInk
-        case .fullBody: .uplift.fullInk
+        case .rose: Color(light: Color(hex: 0xB81F57), dark: Color(hex: 0xFF4D88))
+        case .blue: Color(light: Color(hex: 0x1A5FC8), dark: Color(hex: 0x3F9CFF))
+        case .violet: Color(light: Color(hex: 0x7A2FC8), dark: Color(hex: 0xB569FF))
+        case .green: Color(light: Color(hex: 0x0A6E4C), dark: Color(hex: 0x34D399))
+        case .orange: Color(light: Color(hex: 0xA6470C), dark: Color(hex: 0xFF8B47))
+        case .teal: Color(light: Color(hex: 0x0B6B78), dark: Color(hex: 0x2DD4BF))
         }
     }
 
-    /// 14%-opacity wash used behind chips and tags.
-    var upliftWash: Color {
-        switch self {
-        case .arms: .uplift.armsWash
-        case .legs: .uplift.legsWash
-        case .fullBody: .uplift.fullWash
-        }
-    }
+    /// Ink at wash strength, behind monograms and tags.
+    var wash: Color { ink.opacity(0.14) }
 }

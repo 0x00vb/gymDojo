@@ -12,6 +12,16 @@ struct AppBackup: Codable {
     let exportedAt: Date
     let exercises: [ExerciseBackup]
     let sessions: [WorkoutSessionBackup]
+    /// v2+. Absent in v1 backups, which only carry each row's `dayType` name.
+    var workoutDays: [WorkoutDayBackup]? = nil
+}
+
+struct WorkoutDayBackup: Codable {
+    let id: UUID
+    let name: String
+    let palette: Int
+    let sortOrder: Int
+    let exerciseIDs: [UUID]
 }
 
 struct ExerciseBackup: Codable {
@@ -31,6 +41,8 @@ struct WorkoutSessionBackup: Codable {
     let notes: String
     let isCompleted: Bool
     let exerciseRecords: [ExerciseRecordBackup]
+    /// v2+: the day this session belonged to. `dayType` holds that day's name.
+    var dayID: UUID? = nil
 }
 
 struct ExerciseRecordBackup: Codable {

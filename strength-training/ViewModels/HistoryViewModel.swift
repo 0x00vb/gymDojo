@@ -11,7 +11,8 @@ import SwiftData
 @Observable
 final class HistoryViewModel {
     var modelContext: ModelContext
-    var filterDayType: DayType?
+    /// Day name to filter by; names (not days) so sessions of deleted days still match.
+    var filterDayName: String?
 
     init(modelContext: ModelContext) {
         self.modelContext = modelContext
@@ -20,8 +21,8 @@ final class HistoryViewModel {
     /// Group sessions by month/year for section headers, applying the current filter.
     func groupedSessions(from sessions: [WorkoutSession]) -> [(String, [WorkoutSession])] {
         let filtered: [WorkoutSession]
-        if let filter = filterDayType {
-            filtered = sessions.filter { $0.dayType == filter }
+        if let filter = filterDayName {
+            filtered = sessions.filter { $0.style.name == filter }
         } else {
             filtered = sessions
         }

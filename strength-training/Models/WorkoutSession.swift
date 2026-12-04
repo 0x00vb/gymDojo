@@ -12,7 +12,10 @@ import SwiftData
 final class WorkoutSession {
     var id: UUID = UUID()
     var date: Date = Date.now
-    var dayType: DayType = DayType.arms
+    var day: WorkoutDay?
+    /// Snapshot of the day at start, so history still reads right after the day is renamed away or deleted.
+    var dayName: String = ""
+    var dayPaletteRaw: Int = 0
     var notes: String = ""
     var isCompleted: Bool = false
     var healthKitWorkoutUUID: UUID?
@@ -23,10 +26,16 @@ final class WorkoutSession {
 
     var exerciseRecordsArray: [ExerciseRecord] { exerciseRecords ?? [] }
 
-    init(dayType: DayType, date: Date = .now) {
+    var style: DayStyle {
+        day?.style ?? DayStyle(name: dayName, palette: DayPalette(rawValue: dayPaletteRaw) ?? .blue)
+    }
+
+    init(day: WorkoutDay?, date: Date = .now) {
         self.id = UUID()
         self.date = date
-        self.dayType = dayType
+        self.day = day
+        self.dayName = day?.name ?? ""
+        self.dayPaletteRaw = day?.paletteRaw ?? 0
         self.notes = ""
         self.isCompleted = false
         self.exerciseRecords = []

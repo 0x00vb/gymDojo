@@ -88,8 +88,8 @@ struct UpliftSegmentedControl: View {
         )
         UpliftSegmentedControl(
             segments: [
-                UpliftSegment(id: "arms", label: "Arms", ink: .uplift.armsInk),
-                UpliftSegment(id: "legs", label: "Legs", ink: .uplift.legsInk),
+                UpliftSegment(id: "arms", label: "Push", ink: DayPalette.rose.ink),
+                UpliftSegment(id: "legs", label: "Legs", ink: DayPalette.green.ink),
             ],
             selection: $day
         )

@@ -12,50 +12,32 @@ import SwiftData
 struct ExerciseListView: View {
     @Bindable var workoutVM: WorkoutViewModel
 
-    @Query(sort: \Exercise.sortOrder) private var allExercises: [Exercise]
-
     /// Last exercise opened in Focus this session — drives the active row.
     @State private var activeExerciseID: UUID?
     @State private var showFinishConfirmation = false
     @State private var showAddPicker = false
-    @State private var showAddExerciseSheet = false
-    @State private var pendingCreateNew = false
 
-    private var dayType: DayType {
-        workoutVM.activeSession?.dayType ?? .arms
+    private var session: WorkoutSession? { workoutVM.activeSession }
+
+    private var style: DayStyle {
+        session?.style ?? DayStyle(name: "Workout", palette: .blue)
     }
 
-    /// Session list = the day type's library exercises + any cross-day
-    /// exercises pulled in via the picker (their records exist eagerly).
-    private func exercises(in section: DayType) -> [Exercise] {
-        let base = allExercises.filter { $0.dayType == section }
-        let extraIDs = Set(
-            (workoutVM.activeSession?.exerciseRecordsArray ?? [])
-                .compactMap { $0.exercise }
-                .filter { $0.dayType == section }
-                .map(\.id)
-        )
-        // base already covers own-day exercises; extras matter only when the
-        // section is NOT the session's day type (cross-day additions)
-        if section == dayType || dayType == .fullBody {
-            return base
-        }
-        return base.filter { extraIDs.contains($0.id) }
+    private var planned: [Exercise] {
+        session?.day?.orderedExercises ?? []
     }
 
-    /// Ordered sections: own day type (or Arms+Legs for Full Body), plus a
-    /// cross-day section when the picker pulled exercises in.
-    private var sections: [(dayType: DayType, exercises: [Exercise])] {
-        if dayType == .fullBody {
-            return [(.arms, exercises(in: .arms)), (.legs, exercises(in: .legs))]
-        }
-        let other: DayType = dayType == .arms ? .legs : .arms
-        let crossDay = exercises(in: other)
-        var result: [(DayType, [Exercise])] = [(dayType, exercises(in: dayType))]
-        if !crossDay.isEmpty {
-            result.append((other, crossDay))
-        }
-        return result
+    /// Exercises added during this session that aren't part of the day.
+    private var added: [Exercise] {
+        let plannedIDs = Set(planned.map(\.id))
+        return (session?.exerciseRecordsArray ?? [])
+            .sorted { $0.sortOrder < $1.sortOrder }
+            .compactMap(\.exercise)
+            .filter { !plannedIDs.contains($0.id) }
+    }
+
+    private var sections: [(title: String?, exercises: [Exercise])] {
+        added.isEmpty ? [(nil, planned)] : [(nil, planned), ("Added today", added)]
     }
 
     private var flatExercises: [Exercise] {
@@ -94,11 +76,9 @@ struct ExerciseListView: View {
                         workoutVM.suspendSession()
                     }
                     Spacer()
-                    Text("\(dayType.rawValue) day")
-                        .textCase(.uppercase)
-                        .font(.uplift.text(11, weight: .semibold))
-                        .tracking(0.4)
-                        .foregroundStyle(Color.uplift.fgMuted)
+                    Text(style.name)
+                        .font(.uplift.text(15, weight: .semibold))
+                        .foregroundStyle(Color.uplift.fg)
                     Spacer()
                     overflowMenu
                 }
@@ -117,23 +97,10 @@ struct ExerciseListView: View {
             } message: {
                 Text("You completed \(completedCount) exercise\(completedCount == 1 ? "" : "s") this session.")
             }
-            .sheet(isPresented: $showAddPicker, onDismiss: {
-                if pendingCreateNew {
-                    pendingCreateNew = false
-                    showAddExerciseSheet = true
+            .sheet(isPresented: $showAddPicker) {
+                ExercisePicker(title: "Add exercise", excludedIDs: Set(flatExercises.map(\.id))) { picked in
+                    withMotion(Motion.smooth) { picked.forEach(workoutVM.addExerciseToSession) }
                 }
-            }) {
-                AddExercisePicker(
-                    currentDayType: dayType,
-                    excludedIDs: Set(flatExercises.map(\.id)),
-                    onPick: { exercise in
-                        workoutVM.addExerciseToSession(exercise)
-                    },
-                    onCreateNew: { pendingCreateNew = true }
-                )
-            }
-            .sheet(isPresented: $showAddExerciseSheet) {
-                AddExerciseView(preselectedDayType: dayType == .fullBody ? .arms : dayType)
             }
         }
     }
@@ -143,8 +110,8 @@ struct ExerciseListView: View {
     private var titleSection: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 10) {
-                DayChip(dayType: dayType, size: .sm)
-                Text(dayType.rawValue)
+                DayChip(style: style, size: .sm)
+                Text(style.name)
                     .font(.uplift.display(28, weight: .bold))
                     .kerning(-0.6)
                     .foregroundStyle(Color.uplift.fg)
@@ -169,7 +136,7 @@ struct ExerciseListView: View {
         return GeometryReader { geo in
             ZStack(alignment: .leading) {
                 Capsule().fill(Color.uplift.fgFaint)
-                Capsule().fill(dayType.upliftInk)
+                Capsule().fill(style.palette.ink)
                     .frame(width: geo.size.width * fraction)
             }
         }
@@ -198,13 +165,12 @@ struct ExerciseListView: View {
     private var exerciseListSection: some View {
         VStack(alignment: .leading, spacing: 8) {
             ForEach(Array(sections.enumerated()), id: \.offset) { _, section in
-                if sections.count > 1 {
-                    Text("\(section.dayType.rawValue) exercises")
-                        .textCase(.uppercase)
-                        .font(.uplift.text(11, weight: .semibold))
-                        .tracking(0.4)
-                        .foregroundStyle(section.dayType.upliftInk)
-                        .padding(.top, 8)
+                if let title = section.title {
+                    Text(title)
+                        .font(.uplift.text(13, weight: .semibold))
+                        .foregroundStyle(Color.uplift.fgMuted)
+                        .padding(.top, 10)
+                        .padding(.leading, 4)
                 }
                 ForEach(Array(section.exercises.enumerated()), id: \.element.id) { index, exercise in
                     NavigationLink {
@@ -226,19 +192,17 @@ struct ExerciseListView: View {
                         )
                     }
                     .buttonStyle(.neuPress)
+                    .settleTransition()
                 }
             }
         }
         .padding(.horizontal, 20)
+        .motion(Motion.smooth, value: flatExercises.map(\.id))
     }
 
     private var addExerciseRow: some View {
         Button {
-            if dayType == .fullBody {
-                showAddExerciseSheet = true
-            } else {
-                showAddPicker = true
-            }
+            showAddPicker = true
         } label: {
             HStack(spacing: 8) {
                 Image(systemName: "plus")

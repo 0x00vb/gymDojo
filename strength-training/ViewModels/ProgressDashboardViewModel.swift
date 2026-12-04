@@ -367,12 +367,4 @@ final class ProgressDashboardViewModel {
         )
         return (try? modelContext.fetch(descriptor)) ?? []
     }
-
-    func exercisesGroupedByDayType() -> [(DayType, [Exercise])] {
-        let all = allExercises()
-        return [DayType.arms, DayType.legs].compactMap { dayType in
-            let exercises = all.filter { $0.dayType == dayType }
-            return exercises.isEmpty ? nil : (dayType, exercises)
-        }
-    }
 }

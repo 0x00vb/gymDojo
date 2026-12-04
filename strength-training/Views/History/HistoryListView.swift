@@ -39,6 +39,7 @@ struct HistoryListView: View {
 private struct HistoryContent: View {
     @Bindable var viewModel: HistoryViewModel
     let sessions: [WorkoutSession]
+    @Query(sort: \WorkoutDay.sortOrder) private var days: [WorkoutDay]
 
     var body: some View {
         let grouped = viewModel.groupedSessions(from: sessions)
@@ -129,12 +130,12 @@ private struct HistoryContent: View {
     private var filterChips: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
-                FilterChip(label: "All", isSelected: viewModel.filterDayType == nil) {
-                    viewModel.filterDayType = nil
+                FilterChip(label: "All", isSelected: viewModel.filterDayName == nil) {
+                    viewModel.filterDayName = nil
                 }
-                ForEach(DayType.allCases) { dayType in
-                    FilterChip(label: dayType.rawValue, isSelected: viewModel.filterDayType == dayType) {
-                        viewModel.filterDayType = dayType
+                ForEach(days) { day in
+                    FilterChip(label: day.name, isSelected: viewModel.filterDayName == day.name) {
+                        viewModel.filterDayName = day.name
                     }
                 }
             }
@@ -149,11 +150,11 @@ private struct HistorySessionRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            DayChip(dayType: session.dayType, size: .sm)
+            DayChip(style: session.style, size: .sm)
 
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 8) {
-                    Text(session.dayType.rawValue)
+                    Text(session.style.name)
                         .font(.uplift.text(15, weight: .semibold))
                         .kerning(-0.2)
                         .foregroundStyle(Color.uplift.fg)
@@ -187,7 +188,7 @@ private struct HistorySessionRow: View {
     }
 
     private var rowAccessibilityLabel: String {
-        var label = "\(session.dayType.rawValue), \(session.date.formatted(.dateTime.weekday(.wide).month(.wide).day()))"
+        var label = "\(session.style.name), \(session.date.formatted(.dateTime.weekday(.wide).month(.wide).day()))"
         label += ", \(TodayStats.formatVolume(SessionMath.volume(of: session))) pounds, \(SessionMath.setCount(of: session)) sets"
         if prCount > 0 {
             label += ", \(prCount) personal record\(prCount == 1 ? "" : "s")"

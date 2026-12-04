@@ -5,7 +5,7 @@
 
 import SwiftUI
 
-/// Day-type icon chip: washed rounded square + ink-colored SF symbol.
+/// Day badge: the day's monogram in its ink, on its wash.
 struct DayChip: View {
     enum Size {
         case sm, md, lg
@@ -18,42 +18,38 @@ struct DayChip: View {
             }
         }
 
-        var iconSize: CGFloat {
+        var fontSize: CGFloat {
             switch self {
-            case .sm: 18
-            case .md: 22
-            case .lg: 28
+            case .sm: 14
+            case .md: 17
+            case .lg: 22
             }
         }
     }
 
-    let dayType: DayType
+    let style: DayStyle
     var size: Size = .md
 
     var body: some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: size.px * 0.32, style: .continuous)
-                .fill(dayType.upliftWash)
-            Image(systemName: dayType.systemImage)
-                .font(.system(size: size.iconSize, weight: .medium))
-                .foregroundStyle(dayType.upliftInk)
-        }
-        .frame(width: size.px, height: size.px)
-        .accessibilityLabel(dayType.rawValue)
+        Text(style.monogram)
+            .font(.uplift.display(size.fontSize, weight: .bold))
+            .kerning(-0.3)
+            .foregroundStyle(style.palette.ink)
+            .frame(width: size.px, height: size.px)
+            .background {
+                RoundedRectangle(cornerRadius: size.px * 0.32, style: .continuous)
+                    .fill(style.palette.wash)
+            }
+            .accessibilityHidden(true)
     }
 }
 
 #Preview("DayChip") {
     HStack(spacing: 16) {
-        ForEach([DayChip.Size.sm, .md, .lg], id: \.self) { size in
-            VStack(spacing: 12) {
-                DayChip(dayType: .arms, size: size)
-                DayChip(dayType: .legs, size: size)
-                DayChip(dayType: .fullBody, size: size)
-            }
+        ForEach(DayPalette.allCases) { palette in
+            DayChip(style: DayStyle(name: "Upper Body", palette: palette), size: .md)
         }
     }
     .padding(24)
     .background(Color.uplift.bgElev)
-    .preferredColorScheme(.dark)
 }

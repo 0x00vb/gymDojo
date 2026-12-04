@@ -49,6 +49,7 @@ struct ContentView: View {
             SeedData.migrateExerciseNames(context: modelContext)
             SeedData.deduplicateExercises(context: modelContext)
             SeedData.seedIfNeeded(context: modelContext)
+            SeedData.seedDaysIfNeeded(context: modelContext)
             if workoutViewModel == nil {
                 workoutViewModel = WorkoutViewModel(modelContext: modelContext, healthKitService: healthKitService)
             }

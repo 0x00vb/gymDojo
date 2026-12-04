@@ -45,7 +45,7 @@ struct WorkoutSummaryView: View {
                 .padding(.top, 12)
 
             HStack(spacing: 8) {
-                Text("\(session.dayType.rawValue) · \(session.date.formatted(.dateTime.weekday(.wide).month(.wide).day()))")
+                Text("\(session.style.name) · \(session.date.formatted(.dateTime.weekday(.wide).month(.wide).day()))")
                     .font(.uplift.text(14, weight: .medium))
                     .foregroundStyle(Color.uplift.fgMuted)
                 if let rating = session.effortRating {
@@ -135,7 +135,7 @@ struct WorkoutSummaryView: View {
         session: {
             let descriptor = FetchDescriptor<WorkoutSession>()
             return (try? previewContainer.mainContext.fetch(descriptor))?.first
-                ?? WorkoutSession(dayType: .arms)
+                ?? WorkoutSession(day: nil)
         }(),
         workoutVM: WorkoutViewModel(
             modelContext: previewContainer.mainContext,

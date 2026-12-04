@@ -13,8 +13,12 @@ struct TodayView: View {
     @Bindable var workoutVM: WorkoutViewModel
 
     @State private var todayVM = TodayViewModel()
-    /// Day type pending the "Replace Current Workout?" confirmation.
-    @State private var confirmingDayType: DayType?
+    /// Day pending the "Replace Current Workout?" confirmation.
+    @State private var confirmingDay: WorkoutDay?
+    @State private var editingDay: WorkoutDay?
+    @State private var creatingDay = false
+
+    @Query(sort: \WorkoutDay.sortOrder) private var days: [WorkoutDay]
 
     @Query(
         filter: #Predicate<WorkoutSession> { $0.isCompleted == true },
@@ -37,12 +41,12 @@ struct TodayView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     header
-                    eyebrow("What are you training?")
-                        .padding(.top, 20)
-                        .padding(.bottom, 10)
+                        .padding(.bottom, 20)
                     dayPicker
-                    startButton
-                        .padding(.top, 14)
+                    if !days.isEmpty {
+                        startButton
+                            .padding(.top, 16)
+                    }
                     if workoutVM.suspendedSession != nil {
                         cancelLink
                     }
@@ -60,10 +64,20 @@ struct TodayView: View {
             }
         }
         .onAppear {
-            todayVM.syncSelection(suspended: workoutVM.suspendedSession, mostRecent: mostRecent)
+            todayVM.syncSelection(days: days, suspended: workoutVM.suspendedSession, mostRecent: mostRecent)
+        }
+        .onChange(of: days.map(\.id)) {
+            todayVM.syncSelection(days: days, suspended: workoutVM.suspendedSession, mostRecent: mostRecent)
+        }
+        .sheet(item: $editingDay) { day in
+            DayEditorView(day: day)
+        }
+        .sheet(isPresented: $creatingDay) {
+            DayEditorView()
         }
         .task {
             await todayVM.fetchLastDurations(
+                days: days,
                 sessions: completedSessions,
                 healthKitService: workoutVM.healthKitService
             )
@@ -78,8 +92,8 @@ struct TodayView: View {
             }
             Button("Keep Training", role: .cancel) {}
         } message: {
-            let dayName = workoutVM.suspendedSession?.dayType.rawValue ?? "current"
-            Text("Your \(dayName) Day workout will be discarded. This can't be undone.")
+            let dayName = workoutVM.suspendedSession?.style.name ?? "current"
+            Text("Your \(dayName) workout will be discarded. This can't be undone.")
         }
         .confirmationDialog(
             "Apple Health Workout",
@@ -103,24 +117,24 @@ struct TodayView: View {
         .confirmationDialog(
             "Replace Current Workout?",
             isPresented: Binding(
-                get: { confirmingDayType != nil },
-                set: { if !$0 { confirmingDayType = nil } }
+                get: { confirmingDay != nil },
+                set: { if !$0 { confirmingDay = nil } }
             ),
             titleVisibility: .visible
         ) {
-            if let dayType = confirmingDayType {
-                Button("Start \(dayType.rawValue) Day", role: .destructive) {
-                    workoutVM.abandonSuspendedAndStart(dayType: dayType)
-                    confirmingDayType = nil
+            if let day = confirmingDay {
+                Button("Start \(day.name)", role: .destructive) {
+                    workoutVM.abandonSuspendedAndStart(day: day)
+                    confirmingDay = nil
                 }
             }
             Button("Cancel", role: .cancel) {
-                confirmingDayType = nil
+                confirmingDay = nil
             }
         } message: {
             let count = workoutVM.suspendedInProgressExerciseCount
-            let dayName = workoutVM.suspendedSession?.dayType.rawValue ?? "current"
-            Text("Your \(dayName) Day workout has \(count) exercise\(count == 1 ? "" : "s") in progress. Starting a new workout will discard it.")
+            let dayName = workoutVM.suspendedSession?.style.name ?? "current"
+            Text("Your \(dayName) workout has \(count) exercise\(count == 1 ? "" : "s") in progress. Starting a new workout will discard it.")
         }
     }
 
@@ -139,39 +153,64 @@ struct TodayView: View {
         .padding(.top, 12)
     }
 
-    private func eyebrow(_ text: String) -> some View {
-        Text(text)
-            .textCase(.uppercase)
-            .font(.uplift.text(11, weight: .semibold))
-            .tracking(0.4)
-            .foregroundStyle(Color.uplift.fgMuted)
-    }
-
     private var dayPicker: some View {
-        VStack(spacing: 8) {
-            ForEach(DayType.allCases) { dayType in
+        VStack(spacing: 12) {
+            ForEach(days) { day in
                 DayPickerCard(
-                    dayType: dayType,
-                    lastDuration: todayVM.lastDurations[dayType],
-                    isSelected: todayVM.selectedDayType == dayType,
-                    inProgressCount: suspendedBadgeCount(for: dayType)
+                    style: day.style,
+                    detail: detail(for: day),
+                    lastDuration: todayVM.lastDurations[day.id],
+                    isSelected: todayVM.selectedDayID == day.id,
+                    inProgressCount: suspendedBadgeCount(for: day),
+                    onEdit: { editingDay = day }
                 ) {
-                    todayVM.selectedDayType = dayType
+                    withMotion(Motion.snappy) { todayVM.selectedDayID = day.id }
                 }
+                .settleTransition()
             }
+            newDayButton
         }
+        .motion(Motion.smooth, value: days.map(\.id))
+        .sensoryFeedback(.selection, trigger: todayVM.selectedDayID)
     }
 
-    private func suspendedBadgeCount(for dayType: DayType) -> Int? {
+    private func detail(for day: WorkoutDay) -> String {
+        let count = day.orderedExercises.count
+        let exercises = count == 0 ? "No exercises yet" : "\(count) exercise\(count == 1 ? "" : "s")"
+        return [exercises, day.muscleSummary].filter { !$0.isEmpty }.joined(separator: " · ")
+    }
+
+    private var newDayButton: some View {
+        Button {
+            creatingDay = true
+        } label: {
+            Label(days.isEmpty ? "Create your first day" : "New day", systemImage: "plus")
+                .font(.uplift.text(15, weight: .semibold))
+                .foregroundStyle(days.isEmpty ? Color.uplift.accent : Color.uplift.fgMuted)
+                .frame(maxWidth: .infinity, minHeight: 52)
+                .background {
+                    RoundedRectangle(cornerRadius: 20, style: .continuous)
+                        .strokeBorder(Color.uplift.fgFaint, style: StrokeStyle(lineWidth: 1.5, dash: [5, 5]))
+                }
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.neuPress)
+    }
+
+    private func suspendedBadgeCount(for day: WorkoutDay) -> Int? {
         guard let suspended = workoutVM.suspendedSession,
-              suspended.dayType == dayType,
+              suspended.day?.id == day.id,
               workoutVM.suspendedInProgressExerciseCount > 0
         else { return nil }
         return workoutVM.suspendedInProgressExerciseCount
     }
 
+    private var selectedDay: WorkoutDay? {
+        days.first { $0.id == todayVM.selectedDayID }
+    }
+
     private var isResume: Bool {
-        workoutVM.suspendedSession?.dayType == todayVM.selectedDayType
+        workoutVM.suspendedSession?.day?.id == todayVM.selectedDayID
     }
 
     private var startButton: some View {
@@ -181,7 +220,8 @@ struct TodayView: View {
             HStack(spacing: 8) {
                 Image(systemName: isResume ? "arrow.right" : "bolt.fill")
                     .font(.system(size: 16, weight: .semibold))
-                Text(isResume ? "Resume workout" : "Start workout")
+                Text(isResume ? "Resume" : "Start \(selectedDay?.name ?? "workout")")
+                    .contentTransition(.interpolate)
                     .font(.uplift.text(16, weight: .semibold))
                     .kerning(-0.2)
             }
@@ -191,18 +231,20 @@ struct TodayView: View {
             .foregroundStyle(Color.uplift.onAccent)
         }
         .buttonStyle(.neuPress)
+        .disabled(selectedDay == nil)
+        .motion(Motion.snappy, value: todayVM.selectedDayID)
     }
 
     private func startTapped() {
-        let target = todayVM.selectedDayType
+        guard let target = selectedDay else { return }
         if let suspended = workoutVM.suspendedSession,
-           suspended.dayType != target,
+           suspended.day?.id != target.id,
            workoutVM.suspendedHasSets {
             // Discarding logged work needs explicit confirmation.
-            confirmingDayType = target
+            confirmingDay = target
         } else {
-            // Resumes same-type suspended sessions; silently discards set-less ones.
-            workoutVM.startSession(dayType: target)
+            // Resumes the same day's suspended session; silently discards set-less ones.
+            workoutVM.startSession(day: target)
         }
     }
 
@@ -228,7 +270,7 @@ struct TodayView: View {
                 SessionDetailView(session: recent)
             } label: {
                 YesterdayCard(
-                    dayType: recent.dayType,
+                    style: recent.style,
                     volumeText: TodayStats.formatVolume(SessionMath.volume(of: recent)),
                     setCount: SessionMath.setCount(of: recent),
                     prCount: SessionMath.e1RMPRCount(for: recent, allSessions: completedSessions)
@@ -245,7 +287,7 @@ struct TodayView: View {
                 sessionCount: weekSessions.count,
                 volumeText: TodayStats.formatVolume(weekSessions.reduce(0) { $0 + SessionMath.volume(of: $1) }),
                 setCount: weekSessions.reduce(0) { $0 + SessionMath.setCount(of: $1) },
-                cells: TodayStats.weekCells(sessions: weekSessions.map { ($0.date, $0.dayType) })
+                cells: TodayStats.weekCells(sessions: weekSessions.map { ($0.date, $0.style) })
             )
         }
     }

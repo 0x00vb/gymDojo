@@ -39,14 +39,14 @@ enum TodayStats {
 
     struct WeekDayCell: Equatable {
         let letter: String       // "M", "T", …
-        let trained: DayType?    // day-type ink fill when non-nil
+        let trained: DayStyle?   // day ink fill when non-nil
         let isToday: Bool
     }
 
     /// Seven cells for the current Monday-start week. A day trained more than
-    /// once shows its most recent session's day type.
+    /// once shows its most recent session's day.
     static func weekCells(
-        sessions: [(date: Date, dayType: DayType)],
+        sessions: [(date: Date, style: DayStyle)],
         now: Date = .now,
         calendar: Calendar = .current
     ) -> [WeekDayCell] {
@@ -60,7 +60,7 @@ enum TodayStats {
             let trained = sessions
                 .filter { cal.isDate($0.date, inSameDayAs: dayDate) }
                 .max { $0.date < $1.date }?
-                .dayType
+                .style
             return WeekDayCell(
                 letter: letters[offset],
                 trained: trained,

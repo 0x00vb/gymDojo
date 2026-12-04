@@ -62,7 +62,7 @@ final class WorkoutViewModel {
 
     private enum PendingAction {
         case cancelOnly
-        case replaceWith(DayType)
+        case replaceWith(WorkoutDay)
     }
 
     init(modelContext: ModelContext, healthKitService: HealthKitWorkoutService) {
@@ -114,9 +114,9 @@ final class WorkoutViewModel {
         }
     }
 
-    func startSession(dayType: DayType) {
-        // Resume a suspended session of the same type
-        if let suspended = suspendedSession, suspended.dayType == dayType {
+    func startSession(day: WorkoutDay) {
+        // Resume a suspended session of the same day
+        if let suspended = suspendedSession, suspended.day?.id == day.id {
             activeSession = suspended
             suspendedSession = nil
             healthKitService.resumeWorkout()
@@ -130,7 +130,7 @@ final class WorkoutViewModel {
             }
             suspendedSession = nil
         }
-        let session = WorkoutSession(dayType: dayType)
+        let session = WorkoutSession(day: day)
         modelContext.insert(session)
         try? modelContext.save()
         activeSession = session
@@ -147,7 +147,7 @@ final class WorkoutViewModel {
 
     /// Discard the suspended session and immediately start a new one.
     /// HealthKit disposal follows the >= 5 min threshold logic.
-    func abandonSuspendedAndStart(dayType: DayType) {
+    func abandonSuspendedAndStart(day: WorkoutDay) {
         if let suspended = suspendedSession {
             modelContext.delete(suspended)
             try? modelContext.save()
@@ -155,7 +155,7 @@ final class WorkoutViewModel {
         }
         // Delay to let the first confirmation dialog dismiss before potentially showing the HealthKit one.
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { [weak self] in
-            self?.resolveHealthKitDisposal(.replaceWith(dayType))
+            self?.resolveHealthKitDisposal(.replaceWith(day))
         }
     }
 
@@ -226,8 +226,8 @@ final class WorkoutViewModel {
         switch action {
         case .cancelOnly:
             break
-        case .replaceWith(let dayType):
-            let session = WorkoutSession(dayType: dayType)
+        case .replaceWith(let day):
+            let session = WorkoutSession(day: day)
             modelContext.insert(session)
             try? modelContext.save()
             activeSession = session
@@ -300,19 +300,9 @@ final class WorkoutViewModel {
 
     // MARK: - Exercises
 
-    func exercises(for dayType: DayType) -> [Exercise] {
-        // Fetch all exercises then filter in Swift — avoids #Predicate enum comparison issues
-        let descriptor = FetchDescriptor<Exercise>(
-            sortBy: [SortDescriptor(\Exercise.sortOrder)]
-        )
-        let all = (try? modelContext.fetch(descriptor)) ?? []
-        if dayType == .fullBody { return all }
-        return all.filter { $0.dayType == dayType }
-    }
-
     /// Eagerly create this exercise's record in the current session so it
     /// appears in the exercise list before any set is logged (used by the
-    /// add-exercise picker for cross-day-type additions).
+    /// add-exercise picker for exercises outside the day).
     func addExerciseToSession(_ exercise: Exercise) {
         _ = findOrCreateRecord(for: exercise)
     }

@@ -2,139 +2,171 @@
 //  AddExerciseView.swift
 //  strength-training
 //
+//  Create or edit an exercise: name, muscle group, and which days it is in.
+//
 
 import SwiftUI
 import SwiftData
 
 struct AddExerciseView: View {
+    var editing: Exercise? = nil
+    var preselectedDayIDs: Set<UUID> = []
+    var onSaved: ((Exercise) -> Void)? = nil
+
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
-    // Fetch all exercises to compute sort order — avoids #Predicate enum issues
-    @Query(sort: \Exercise.sortOrder, order: .reverse) private var allExercises: [Exercise]
-
-    var preselectedDayType: DayType = .arms
+    @Query(sort: \Exercise.sortOrder) private var allExercises: [Exercise]
+    @Query(sort: \WorkoutDay.sortOrder) private var days: [WorkoutDay]
 
     @State private var name = ""
-    @State private var dayType: DayType = .arms
     @State private var muscleGroup = ""
+    @State private var dayIDs: Set<UUID> = []
+    @FocusState private var nameFocused: Bool
 
-    private var trimmedName: String {
-        name.trimmingCharacters(in: .whitespaces)
+    private var trimmedName: String { name.trimmingCharacters(in: .whitespaces) }
+
+    /// Existing muscle groups not already typed, as one-tap fills.
+    private var muscleSuggestions: [String] {
+        var seen = Set<String>()
+        let typed = muscleGroup.trimmingCharacters(in: .whitespaces)
+        return allExercises.map(\.muscleGroup).filter { muscle in
+            !muscle.isEmpty && muscle != typed && seen.insert(muscle).inserted
+                && (typed.isEmpty || muscle.localizedCaseInsensitiveContains(typed))
+        }
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Capsule()
-                .fill(Color.uplift.fgFaint)
-                .frame(width: 36, height: 5)
-                .frame(maxWidth: .infinity)
-                .padding(.top, 8)
-                .padding(.bottom, 14)
+            SheetHeader(
+                title: editing == nil ? "New exercise" : "Edit exercise",
+                confirm: editing == nil ? "Add" : "Save",
+                canConfirm: !trimmedName.isEmpty,
+                onCancel: { dismiss() },
+                onConfirm: save
+            )
 
-            HStack {
-                Button("Cancel") { dismiss() }
-                    .font(.uplift.text(16, weight: .medium))
-                    .foregroundStyle(Color.uplift.fgMuted)
-                Spacer()
-                Text("New exercise")
-                    .font(.uplift.text(16, weight: .semibold))
-                    .foregroundStyle(Color.uplift.fg)
-                Spacer()
-                Button("Add") { addExercise() }
-                    .font(.uplift.text(16, weight: .semibold))
-                    .foregroundStyle(trimmedName.isEmpty ? Color.uplift.fgDim : Color.uplift.accent)
-                    .disabled(trimmedName.isEmpty)
+            ScrollView {
+                VStack(alignment: .leading, spacing: 22) {
+                    FormField("Name") {
+                        TextField("Hammer Curl", text: $name)
+                            .focused($nameFocused)
+                            .submitLabel(.next)
+                    }
+
+                    VStack(alignment: .leading, spacing: 10) {
+                        FormField("Muscle group") {
+                            TextField("Optional", text: $muscleGroup)
+                                .textInputAutocapitalization(.words)
+                        }
+                        if !muscleSuggestions.isEmpty {
+                            ScrollView(.horizontal, showsIndicators: false) {
+                                HStack(spacing: 8) {
+                                    ForEach(muscleSuggestions, id: \.self) { muscle in
+                                        FilterChip(label: muscle, isSelected: false) {
+                                            withMotion(Motion.snappy) { muscleGroup = muscle }
+                                        }
+                                    }
+                                }
+                                .padding(.vertical, 12)
+                                .padding(.horizontal, 4)
+                            }
+                            .scrollClipDisabled()
+                        }
+                    }
+
+                    if !days.isEmpty {
+                        VStack(alignment: .leading, spacing: 10) {
+                            FormLabel("Days")
+                            FlowLayout(spacing: 10) {
+                                ForEach(days) { day in
+                                    DayToggle(style: day.style, isOn: dayIDs.contains(day.id)) {
+                                        withMotion(Motion.snappy) {
+                                            if dayIDs.contains(day.id) { dayIDs.remove(day.id) } else { dayIDs.insert(day.id) }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                .padding(.horizontal, 20)
+                .padding(.top, 4)
+                .padding(.bottom, 32)
             }
-            .padding(.horizontal, 16)
-            .padding(.bottom, 18)
-
-            VStack(alignment: .leading, spacing: 18) {
-                field(label: "Name") {
-                    TextField("e.g. Hammer Curl", text: $name)
-                        .font(.uplift.text(16, weight: .medium))
-                        .foregroundStyle(Color.uplift.fg)
-                        .autocorrectionDisabled()
-                }
-
-                VStack(alignment: .leading, spacing: 8) {
-                    formLabel("Day type")
-                    UpliftSegmentedControl(
-                        segments: [
-                            UpliftSegment(id: DayType.arms.rawValue, label: "Arms", ink: .uplift.armsInk),
-                            UpliftSegment(id: DayType.legs.rawValue, label: "Legs", ink: .uplift.legsInk),
-                        ],
-                        selection: Binding(
-                            get: { dayType.rawValue },
-                            set: { dayType = DayType(rawValue: $0) ?? .arms }
-                        )
-                    )
-                }
-
-                field(label: "Muscle group", optional: true) {
-                    TextField("e.g. Biceps", text: $muscleGroup)
-                        .font(.uplift.text(16, weight: .medium))
-                        .foregroundStyle(Color.uplift.fg)
-                        .autocorrectionDisabled()
-                }
-
-                Text("New exercises appear at the bottom of their day type's section.")
-                    .font(.uplift.text(12, weight: .medium))
-                    .foregroundStyle(Color.uplift.fgDim)
-                    .padding(.horizontal, 4)
-            }
-            .padding(.horizontal, 20)
-
-            Spacer()
+            .scrollDismissesKeyboard(.interactively)
         }
         .background(Color.uplift.bgElev)
-        .presentationDetents([.medium])
-        .presentationDragIndicator(.hidden)
+        .sensoryFeedback(.selection, trigger: dayIDs)
+        .presentationDetents([.large])
+        .presentationDragIndicator(.visible)
         .onAppear {
-            dayType = preselectedDayType == .fullBody ? .arms : preselectedDayType
+            if let editing {
+                name = editing.name
+                muscleGroup = editing.muscleGroup
+                dayIDs = Set(editing.days.map(\.id))
+            } else {
+                dayIDs = preselectedDayIDs
+                nameFocused = true
+            }
         }
     }
 
-    private func formLabel(_ text: String, optional: Bool = false) -> some View {
-        (
-            Text(text.uppercased())
-                .font(.uplift.text(11, weight: .bold))
-            + Text(optional ? "  (OPTIONAL)" : "")
-                .font(.uplift.text(11, weight: .medium))
-                .foregroundColor(Color.uplift.fgDim)
-        )
-        .tracking(0.6)
-        .foregroundStyle(Color.uplift.fgMuted)
-        .padding(.horizontal, 4)
-    }
-
-    private func field(label: String, optional: Bool = false, @ViewBuilder content: () -> some View) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            formLabel(label, optional: optional)
-            content()
-                .padding(.horizontal, 14)
-                .padding(.vertical, 12)
-                .background {
-                    RoundedRectangle(cornerRadius: 14, style: .continuous)
-                        .fill(.neuRaised)
-                }
+    private func save() {
+        let exercise: Exercise
+        if let editing {
+            exercise = editing
+        } else {
+            exercise = Exercise(
+                name: trimmedName,
+                sortOrder: (allExercises.map(\.sortOrder).max() ?? -1) + 1,
+                isCustom: true
+            )
+            modelContext.insert(exercise)
         }
-    }
+        exercise.name = trimmedName
+        exercise.muscleGroup = muscleGroup.trimmingCharacters(in: .whitespaces)
 
-    private func addExercise() {
-        // Compute max sortOrder for this dayType in Swift (avoids #Predicate enum issue)
-        let maxOrder = allExercises
-            .filter { $0.dayType == dayType }
-            .first?.sortOrder ?? -1
-
-        let exercise = Exercise(
-            name: trimmedName,
-            dayType: dayType,
-            muscleGroup: muscleGroup.trimmingCharacters(in: .whitespaces),
-            sortOrder: maxOrder + 1,
-            isCustom: true
-        )
-        modelContext.insert(exercise)
+        for day in days {
+            let current = day.orderedExercises
+            let isIn = current.contains { $0.id == exercise.id }
+            if dayIDs.contains(day.id), !isIn {
+                day.setExercises(current + [exercise], in: modelContext)
+            } else if !dayIDs.contains(day.id), isIn {
+                day.setExercises(current.filter { $0.id != exercise.id }, in: modelContext)
+            }
+        }
         try? modelContext.save()
+        onSaved?(exercise)
         dismiss()
+    }
+}
+
+/// A day the exercise can belong to: raised when off, washed in the day's ink when on.
+struct DayToggle: View {
+    let style: DayStyle
+    let isOn: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 8) {
+                Circle()
+                    .fill(style.palette.ink)
+                    .frame(width: 8, height: 8)
+                Text(style.name)
+                    .font(.uplift.text(15, weight: .semibold))
+                    .foregroundStyle(isOn ? style.palette.ink : Color.uplift.fgMuted)
+            }
+            .padding(.horizontal, 14)
+            .frame(minHeight: 40)
+            .background {
+                Capsule().fill(isOn ? AnyShapeStyle(.neuInset) : AnyShapeStyle(.neuRaised))
+                    .overlay { Capsule().fill(style.palette.wash.opacity(isOn ? 1 : 0)) }
+            }
+            .motion(Motion.snappy, value: isOn)
+        }
+        .buttonStyle(.neuPress)
+        .accessibilityLabel(style.name)
+        .accessibilityAddTraits(isOn ? [.isSelected] : [])
     }
 }

@@ -31,15 +31,15 @@ final class UpliftTokensTests: XCTestCase {
         XCTAssertEqual(c.a, 0.62, accuracy: 0.001)
     }
 
-    func test_dayTypeInkMapping() {
-        let arms = components(of: DayType.arms.upliftInk)
+    func test_dayPaletteInk_darkMatchesOriginalArmsPink() {
+        let arms = components(of: DayPalette.rose.ink)
         XCTAssertEqual(arms.r, 255 / 255, accuracy: 0.001)
         XCTAssertEqual(arms.g, 77 / 255, accuracy: 0.001)
         XCTAssertEqual(arms.b, 136 / 255, accuracy: 0.001)
     }
 
-    func test_dayTypeWashMapping_usesInkHueAtWashOpacity() {
-        let arms = components(of: DayType.arms.upliftWash)
+    func test_dayPaletteWash_usesInkHueAtWashOpacity() {
+        let arms = components(of: DayPalette.rose.wash)
         XCTAssertEqual(arms.r, 255 / 255, accuracy: 0.001)
         XCTAssertEqual(arms.g, 77 / 255, accuracy: 0.001)
         XCTAssertEqual(arms.b, 136 / 255, accuracy: 0.001)
@@ -47,7 +47,7 @@ final class UpliftTokensTests: XCTestCase {
     }
 
     func test_tokensResolvePerAppearance() {
-        let light = components(of: DayType.arms.upliftInk, in: .light)
+        let light = components(of: DayPalette.rose.ink, in: .light)
         XCTAssertEqual(light.r, 0xB8 / 255.0, accuracy: 0.001)
         XCTAssertEqual(light.g, 0x1F / 255.0, accuracy: 0.001)
         XCTAssertEqual(light.b, 0x57 / 255.0, accuracy: 0.001)

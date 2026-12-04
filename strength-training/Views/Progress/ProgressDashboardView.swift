@@ -155,10 +155,10 @@ private struct ProgressDashboardContent: View {
 
     private var liftProgressionSection: some View {
         let rows = viewModel.liftProgression()
-        let grouped = [DayType.arms, DayType.legs].compactMap { dayType -> (DayType, [ProgressDashboardViewModel.LiftProgress])? in
-            let matching = rows.filter { $0.exercise.dayType == dayType }
-            return matching.isEmpty ? nil : (dayType, matching)
+        let muscles = rows.map(\.exercise.muscleGroup).reduce(into: [String]()) { list, muscle in
+            if !list.contains(muscle) { list.append(muscle) }
         }
+        let grouped = muscles.map { muscle in (muscle, rows.filter { $0.exercise.muscleGroup == muscle }) }
         return VStack(alignment: .leading, spacing: 8) {
             if grouped.isEmpty {
                 Text("Log workouts to see lift progression")
@@ -166,12 +166,10 @@ private struct ProgressDashboardContent: View {
                     .foregroundStyle(Color.uplift.fgDim)
                     .padding(.vertical, 8)
             }
-            ForEach(grouped, id: \.0) { dayType, lifts in
-                Text("\(dayType.rawValue)")
-                    .textCase(.uppercase)
-                    .font(.uplift.text(11, weight: .semibold))
-                    .tracking(0.4)
-                    .foregroundStyle(dayType.upliftInk)
+            ForEach(grouped, id: \.0) { muscle, lifts in
+                Text(muscle.isEmpty ? "Other" : muscle)
+                    .font(.uplift.text(13, weight: .semibold))
+                    .foregroundStyle(Color.uplift.fgMuted)
                     .padding(.top, 6)
                 ForEach(lifts) { lift in
                     NavigationLink {

@@ -17,7 +17,9 @@ struct strength_trainingApp: App {
             Exercise.self,
             WorkoutSession.self,
             ExerciseRecord.self,
-            SetRecord.self
+            SetRecord.self,
+            WorkoutDay.self,
+            DayExercise.self
         ])
         let config = ModelConfiguration(
             schema: schema,

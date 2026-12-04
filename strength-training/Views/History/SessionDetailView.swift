@@ -67,19 +67,19 @@ struct SessionDetailView: View {
     private var hero: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 10) {
-                DayChip(dayType: session.dayType, size: .sm)
+                DayChip(style: session.style, size: .sm)
                 VStack(alignment: .leading, spacing: 1) {
-                    Text("\(session.dayType.rawValue) day")
+                    Text(session.style.name)
                         .textCase(.uppercase)
                         .font(.uplift.text(11, weight: .semibold))
                         .tracking(0.4)
-                        .foregroundStyle(session.dayType.upliftInk)
+                        .foregroundStyle(session.style.palette.ink)
                     Text(session.date.formatted(.dateTime.weekday(.wide).month(.wide).day().hour().minute()))
                         .font(.uplift.text(12, weight: .medium))
                         .foregroundStyle(Color.uplift.fgMuted)
                 }
             }
-            Text(session.dayType.rawValue)
+            Text(session.style.name)
                 .font(.uplift.display(30, weight: .bold))
                 .kerning(-0.7)
                 .foregroundStyle(Color.uplift.fg)

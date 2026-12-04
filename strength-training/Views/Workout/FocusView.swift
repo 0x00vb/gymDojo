@@ -116,15 +116,15 @@ struct FocusView: View {
 
     private var titleSection: some View {
         VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 10) {
-                Capsule()
-                    .fill(exercise.dayType.upliftInk)
-                    .frame(width: 4, height: 16)
-                Text("\(exercise.dayType.rawValue) day")
-                    .textCase(.uppercase)
-                    .font(.uplift.text(11, weight: .semibold))
-                    .tracking(0.4)
-                    .foregroundStyle(exercise.dayType.upliftInk)
+            if let style = workoutVM.activeSession?.style {
+                HStack(spacing: 8) {
+                    Capsule()
+                        .fill(style.palette.ink)
+                        .frame(width: 4, height: 14)
+                    Text(style.name)
+                        .font(.uplift.text(13, weight: .semibold))
+                        .foregroundStyle(style.palette.ink)
+                }
             }
             Text(exercise.name)
                 .font(.uplift.display(30, weight: .bold))
@@ -260,7 +260,7 @@ struct FocusView: View {
             exercise: {
                 let descriptor = FetchDescriptor<Exercise>(sortBy: [SortDescriptor(\.sortOrder)])
                 return (try? previewContainer.mainContext.fetch(descriptor))?.first
-                    ?? Exercise(name: "Back Squat", dayType: .legs, muscleGroup: "Quads", sortOrder: 0)
+                    ?? Exercise(name: "Back Squat", muscleGroup: "Quads", sortOrder: 0)
             }(),
             liftIndex: 1,
             totalLifts: 6

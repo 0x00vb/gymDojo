@@ -14,6 +14,7 @@ final class ProgressionServiceParityTests: XCTestCase {
         let config = ModelConfiguration(isStoredInMemoryOnly: true)
         return try ModelContainer(
             for: Exercise.self, WorkoutSession.self, ExerciseRecord.self, SetRecord.self,
+            WorkoutDay.self, DayExercise.self,
             configurations: config
         )
     }
@@ -21,13 +22,13 @@ final class ProgressionServiceParityTests: XCTestCase {
     /// Insert a small synthetic dataset: one Exercise with 6 completed sessions in
     /// Strength mode and 4 completed sessions in Endurance mode, plus one incomplete.
     private func seed(_ context: ModelContext) {
-        let exercise = Exercise(name: "TestEx", dayType: .arms, muscleGroup: "Test")
+        let exercise = Exercise(name: "TestEx", muscleGroup: "Test")
         context.insert(exercise)
 
         let baseDate = Date()
         // Strength: 6 sessions with varying reps to exercise multiple branches
         for (i, reps) in [9, 8, 9, 7, 8, 9].enumerated() {
-            let session = WorkoutSession(dayType: .arms, date: baseDate.addingTimeInterval(TimeInterval(-i * 86400)))
+            let session = WorkoutSession(day: nil, date: baseDate.addingTimeInterval(TimeInterval(-i * 86400)))
             session.isCompleted = true
             context.insert(session)
             let rec = ExerciseRecord(trainingMode: .highWeightLowReps)
@@ -41,7 +42,7 @@ final class ProgressionServiceParityTests: XCTestCase {
 
         // Endurance: 4 sessions, varying reps near the ceiling boundary
         for (i, reps) in [25, 28, 22, 24].enumerated() {
-            let session = WorkoutSession(dayType: .arms, date: baseDate.addingTimeInterval(TimeInterval(-(i + 10) * 86400)))
+            let session = WorkoutSession(day: nil, date: baseDate.addingTimeInterval(TimeInterval(-(i + 10) * 86400)))
             session.isCompleted = true
             context.insert(session)
             let rec = ExerciseRecord(trainingMode: .lowWeightHighReps)
@@ -54,7 +55,7 @@ final class ProgressionServiceParityTests: XCTestCase {
         }
 
         // One incomplete session — should be filtered out by the adapter.
-        let incomplete = WorkoutSession(dayType: .arms, date: baseDate)
+        let incomplete = WorkoutSession(day: nil, date: baseDate)
         incomplete.isCompleted = false
         context.insert(incomplete)
         let incRec = ExerciseRecord(trainingMode: .highWeightLowReps)

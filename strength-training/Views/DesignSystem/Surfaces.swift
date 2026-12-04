@@ -55,7 +55,7 @@ struct NeuPressStyle: ButtonStyle {
             .environment(\.neuPressed, pressed)
             .scaleEffect(pressed && !reduceMotion ? 0.97 : 1)
             .opacity(pressed && reduceMotion ? 0.8 : 1)
-            .animation(.timingCurve(0.23, 1, 0.32, 1, duration: 0.16), value: pressed)
+            .animation(Motion.press, value: pressed)
     }
 }
 

@@ -20,19 +20,20 @@ enum BackupError: LocalizedError {
 }
 
 struct BackupService {
-    static let currentVersion = 1
+    static let currentVersion = 2
 
     // MARK: - Export
 
     static func export(context: ModelContext) throws -> Data {
         let exercises = (try? context.fetch(FetchDescriptor<Exercise>(sortBy: [SortDescriptor(\Exercise.sortOrder)]))) ?? []
         let sessions = (try? context.fetch(FetchDescriptor<WorkoutSession>(sortBy: [SortDescriptor(\WorkoutSession.date)]))) ?? []
+        let days = (try? context.fetch(FetchDescriptor<WorkoutDay>(sortBy: [SortDescriptor(\WorkoutDay.sortOrder)]))) ?? []
 
         let exerciseBackups = exercises.map { e in
             ExerciseBackup(
                 id: e.id,
                 name: e.name,
-                dayType: e.dayType.rawValue,
+                dayType: e.days.first?.name ?? "",
                 muscleGroup: e.muscleGroup,
                 sortOrder: e.sortOrder,
                 isCustom: e.isCustom,
@@ -44,7 +45,7 @@ struct BackupService {
             WorkoutSessionBackup(
                 id: s.id,
                 date: s.date,
-                dayType: s.dayType.rawValue,
+                dayType: s.style.name,
                 notes: s.notes,
                 isCompleted: s.isCompleted,
                 exerciseRecords: s.exerciseRecordsArray
@@ -70,7 +71,8 @@ struct BackupService {
                                     )
                                 }
                         )
-                    }
+                    },
+                dayID: s.day?.id
             )
         }
 
@@ -78,7 +80,16 @@ struct BackupService {
             version: currentVersion,
             exportedAt: .now,
             exercises: exerciseBackups,
-            sessions: sessionBackups
+            sessions: sessionBackups,
+            workoutDays: days.map { d in
+                WorkoutDayBackup(
+                    id: d.id,
+                    name: d.name,
+                    palette: d.paletteRaw,
+                    sortOrder: d.sortOrder,
+                    exerciseIDs: d.orderedExercises.map(\.id)
+                )
+            }
         )
 
         let encoder = JSONEncoder()
@@ -110,14 +121,16 @@ struct BackupService {
         sessions.forEach { context.delete($0) }
         let exercises = (try? context.fetch(FetchDescriptor<Exercise>())) ?? []
         exercises.forEach { context.delete($0) }
+        let entries = (try? context.fetch(FetchDescriptor<DayExercise>())) ?? []
+        entries.forEach { context.delete($0) }
+        let oldDays = (try? context.fetch(FetchDescriptor<WorkoutDay>())) ?? []
+        oldDays.forEach { context.delete($0) }
 
         // Re-insert exercises, building an ID → Exercise map for linking records
         var exerciseMap: [UUID: Exercise] = [:]
         for eb in backup.exercises {
-            guard let dayType = DayType(rawValue: eb.dayType) else { continue }
             let exercise = Exercise(
                 name: eb.name,
-                dayType: dayType,
                 muscleGroup: eb.muscleGroup,
                 sortOrder: eb.sortOrder,
                 isCustom: eb.isCustom
@@ -128,10 +141,23 @@ struct BackupService {
             exerciseMap[eb.id] = exercise
         }
 
+        let dayPlans = backup.workoutDays ?? legacyDays(from: backup)
+        var dayByID: [UUID: WorkoutDay] = [:]
+        var dayByName: [String: WorkoutDay] = [:]
+        for plan in dayPlans {
+            let day = WorkoutDay(name: plan.name, palette: DayPalette(rawValue: plan.palette) ?? .blue, sortOrder: plan.sortOrder)
+            day.id = plan.id
+            context.insert(day)
+            day.setExercises(plan.exerciseIDs.compactMap { exerciseMap[$0] }, in: context)
+            dayByID[plan.id] = day
+            dayByName[plan.name] = day
+        }
+
         // Re-insert sessions → exercise records → sets
         for sb in backup.sessions {
-            guard let dayType = DayType(rawValue: sb.dayType) else { continue }
-            let session = WorkoutSession(dayType: dayType, date: sb.date)
+            let day = sb.dayID.flatMap { dayByID[$0] } ?? dayByName[sb.dayType]
+            let session = WorkoutSession(day: day, date: sb.date)
+            session.dayName = sb.dayType
             session.id = sb.id
             session.notes = sb.notes
             session.isCompleted = sb.isCompleted
@@ -173,5 +199,21 @@ struct BackupService {
         // Old backups may still contain pre-rename exercise names —
         // re-apply the idempotent migration so restored data is corrected immediately.
         SeedData.migrateExerciseNames(context: context)
+    }
+
+    /// v1 backups tagged rows Arms / Legs / Full Body. Rebuild those as days:
+    /// Arms and Legs hold their tagged exercises, Full Body holds all of them.
+    static func legacyDays(from backup: AppBackup) -> [WorkoutDayBackup] {
+        let ordered = backup.exercises.sorted { $0.sortOrder < $1.sortOrder }
+        let legacy: [(name: String, palette: DayPalette)] = [("Arms", .rose), ("Legs", .blue), ("Full Body", .violet)]
+        let used = Set(backup.exercises.map(\.dayType) + backup.sessions.map(\.dayType))
+        return legacy.enumerated().compactMap { index, entry in
+            guard used.contains(entry.name) else { return nil }
+            let members = entry.name == "Full Body" ? ordered : ordered.filter { $0.dayType == entry.name }
+            return WorkoutDayBackup(
+                id: UUID(), name: entry.name, palette: entry.palette.rawValue,
+                sortOrder: index, exerciseIDs: members.map(\.id)
+            )
+        }
     }
 }

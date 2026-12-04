@@ -15,8 +15,11 @@ let previewContainer: ModelContainer = {
         WorkoutSession.self,
         ExerciseRecord.self,
         SetRecord.self,
+        WorkoutDay.self,
+        DayExercise.self,
         configurations: config
     )
     SeedData.seedIfNeeded(context: container.mainContext)
+    SeedData.seedDaysIfNeeded(context: container.mainContext)
     return container
 }()

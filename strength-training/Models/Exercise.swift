@@ -12,7 +12,6 @@ import SwiftData
 final class Exercise {
     var id: UUID = UUID()
     var name: String = ""
-    var dayType: DayType = DayType.arms
     var muscleGroup: String = ""
     var sortOrder: Int = 0
     var isCustom: Bool = false
@@ -23,20 +22,26 @@ final class Exercise {
 
     var recordsArray: [ExerciseRecord] { records ?? [] }
 
+    @Relationship(deleteRule: .cascade, inverse: \DayExercise.exercise)
+    var dayEntries: [DayExercise]?
+
+    var days: [WorkoutDay] {
+        (dayEntries ?? []).compactMap(\.day).sorted { $0.sortOrder < $1.sortOrder }
+    }
+
     init(
         name: String,
-        dayType: DayType,
         muscleGroup: String = "",
         sortOrder: Int = 0,
         isCustom: Bool = false
     ) {
         self.id = UUID()
         self.name = name
-        self.dayType = dayType
         self.muscleGroup = muscleGroup
         self.sortOrder = sortOrder
         self.isCustom = isCustom
         self.notes = ""
         self.records = []
+        self.dayEntries = []
     }
 }

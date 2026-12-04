@@ -132,7 +132,7 @@ struct UpliftStepper: View {
             }
             .environment(\.neuPressed, pressedSymbol == symbol)
             .scaleEffect(pressedSymbol == symbol && !reduceMotion ? 0.94 : 1)
-            .animation(.timingCurve(0.23, 1, 0.32, 1, duration: 0.16), value: pressedSymbol)
+            .animation(Motion.press, value: pressedSymbol)
             .contentShape(Circle())
             .accessibilityLabel(symbol == "plus" ? "Increase \(label)" : "Decrease \(label)")
             .accessibilityValue(StepperLogic.format(value))

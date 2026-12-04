@@ -61,7 +61,7 @@ struct ThisWeekCard: View {
         let shape = RoundedRectangle(cornerRadius: 8, style: .continuous)
         ZStack {
             if let trained = cell.trained {
-                shape.fill(trained.upliftInk)
+                shape.fill(trained.palette.ink)
                 Image(systemName: "checkmark")
                     .font(.system(size: 11, weight: .bold))
                     .foregroundStyle(.white)
@@ -85,7 +85,7 @@ struct ThisWeekCard: View {
     private var weekAccessibilityLabel: String {
         let dayNames = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
         let trained = zip(dayNames, cells)
-            .compactMap { name, cell in cell.trained.map { "\(name): \($0.rawValue)" } }
+            .compactMap { name, cell in cell.trained.map { "\(name): \($0.name)" } }
         return trained.isEmpty ? "No sessions yet this week" : trained.joined(separator: ", ")
     }
 }
@@ -96,12 +96,12 @@ struct ThisWeekCard: View {
         volumeText: "38,460",
         setCount: 56,
         cells: [
-            .init(letter: "M", trained: .arms, isToday: false),
+            .init(letter: "M", trained: DayStyle(name: "Push", palette: .rose), isToday: false),
             .init(letter: "T", trained: nil, isToday: false),
-            .init(letter: "W", trained: .legs, isToday: true),
+            .init(letter: "W", trained: DayStyle(name: "Legs", palette: .green), isToday: true),
             .init(letter: "T", trained: nil, isToday: false),
-            .init(letter: "F", trained: .arms, isToday: false),
-            .init(letter: "S", trained: .fullBody, isToday: false),
+            .init(letter: "F", trained: DayStyle(name: "Push", palette: .rose), isToday: false),
+            .init(letter: "S", trained: DayStyle(name: "Pull", palette: .blue), isToday: false),
             .init(letter: "S", trained: nil, isToday: false),
         ]
     )

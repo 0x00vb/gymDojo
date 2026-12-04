@@ -8,17 +8,17 @@ import SwiftUI
 /// Row for the most recent completed session. Used as a NavigationLink label —
 /// purely presentational.
 struct YesterdayCard: View {
-    let dayType: DayType
+    let style: DayStyle
     let volumeText: String   // "12,840"
     let setCount: Int
     let prCount: Int
 
     var body: some View {
         HStack(spacing: 12) {
-            DayChip(dayType: dayType, size: .sm)
+            DayChip(style: style, size: .sm)
 
             VStack(alignment: .leading, spacing: 2) {
-                Text(dayType.rawValue)
+                Text(style.name)
                     .font(.uplift.text(15, weight: .semibold))
                     .kerning(-0.2)
                     .foregroundStyle(Color.uplift.fg)
@@ -60,7 +60,7 @@ struct YesterdayCard: View {
     }
 
     private var cardAccessibilityLabel: String {
-        var label = "\(dayType.rawValue), \(volumeText) pounds, \(setCount) sets"
+        var label = "\(style.name), \(volumeText) pounds, \(setCount) sets"
         if prCount > 0 {
             let plural = prCount == 1 ? "" : "s"
             label += ", \(prCount) personal record\(plural)"
@@ -71,8 +71,8 @@ struct YesterdayCard: View {
 
 #Preview("YesterdayCard") {
     VStack(spacing: 8) {
-        YesterdayCard(dayType: .arms, volumeText: "12,840", setCount: 19, prCount: 2)
-        YesterdayCard(dayType: .legs, volumeText: "15,420", setCount: 21, prCount: 0)
+        YesterdayCard(style: DayStyle(name: "Push", palette: .rose), volumeText: "12,840", setCount: 19, prCount: 2)
+        YesterdayCard(style: DayStyle(name: "Legs", palette: .green), volumeText: "15,420", setCount: 21, prCount: 0)
     }
     .padding(20)
     .background(Color.uplift.bgElev)
