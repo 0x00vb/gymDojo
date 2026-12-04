@@ -13,6 +13,7 @@ import SwiftData
 struct WorkoutSummaryView: View {
     let session: WorkoutSession
     @Bindable var workoutVM: WorkoutViewModel
+    @Environment(\.weightUnit) private var weightUnit
 
     @State private var hkStats: HealthKitWorkoutStats?
 
@@ -59,7 +60,7 @@ struct WorkoutSummaryView: View {
 
             LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 20) {
                 BigStat(label: "Duration", value: durationText, unit: durationText == "—" ? nil : "min")
-                BigStat(label: "Volume", value: TodayStats.formatVolume(SessionMath.volume(of: session)), unit: "lb")
+                BigStat(label: "Volume", value: TodayStats.formatVolume(SessionMath.volume(of: session), unit: weightUnit), unit: weightUnit.label)
                 BigStat(label: "Sets", value: "\(SessionMath.setCount(of: session))")
                 BigStat(label: "PRs", value: "\(prCount)", tone: prCount > 0 ? .uplift.pr : .uplift.fg)
             }

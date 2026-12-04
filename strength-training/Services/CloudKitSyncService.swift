@@ -7,6 +7,19 @@ import Foundation
 import CloudKit
 import CoreData
 
+/// CloudKit is tied to the app's iCloud entitlement. Local/device builds signed
+/// without an iCloud container must skip any CKContainer access: calling
+/// `CKContainer.default()` when the entitlement is absent traps at runtime.
+enum CloudKitSupport {
+    static var isEnabled: Bool {
+        #if CLOUDKIT_DISABLED
+        false
+        #else
+        true
+        #endif
+    }
+}
+
 @Observable
 final class CloudKitSyncService {
     private(set) var accountStatus: CKAccountStatus = .couldNotDetermine
@@ -29,6 +42,10 @@ final class CloudKitSyncService {
     // MARK: - Account Status
 
     func checkAccountStatus() async {
+        guard CloudKitSupport.isEnabled else {
+            await MainActor.run { self.accountStatus = .couldNotDetermine }
+            return
+        }
         do {
             let status = try await CKContainer.default().accountStatus()
             await MainActor.run { self.accountStatus = status }

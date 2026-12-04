@@ -7,6 +7,7 @@ import SwiftUI
 
 struct PRsThisMonthCard: View {
     let prs: [PersonalRecord]
+    @Environment(\.weightUnit) private var weightUnit
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -36,7 +37,7 @@ struct PRsThisMonthCard: View {
                             Text(pr.exerciseName)
                                 .font(.uplift.text(14, weight: .medium))
                                 .foregroundStyle(Color.uplift.fg)
-                            Text("\(pr.type.rawValue): \(pr.value, specifier: "%.0f") lbs")
+                            Text("\(pr.type.rawValue): \(weightUnit.format(fromLbs: pr.value)) \(weightUnit.label)")
                                 .font(.uplift.text(11, weight: .medium))
                                 .foregroundStyle(Color.uplift.fgMuted)
                         }

@@ -12,10 +12,20 @@ import Foundation
 enum FocusTargetLogic {
 
     struct Prefill: Equatable {
-        let weight: Double
+        let weight: Double            // stored pounds
         let reps: Int
-        let weightDelta: String?   // "+5 lb" → weight stepper target dress
-        let repsDelta: String?     // "+1"    → reps stepper target dress
+        let weightDeltaLbs: Double?   // proposed increase over last best, in pounds
+        let repsDelta: Int?           // proposed rep increase
+        let lastBestWeight: Double?   // dress baseline, in pounds
+
+        func weightDeltaText(unit: WeightUnit) -> String? {
+            guard let weightDeltaLbs else { return nil }
+            return "+\(unit.format(fromLbs: weightDeltaLbs)) \(unit.label)"
+        }
+
+        var repsDeltaText: String? {
+            repsDelta.map { "+\($0)" }
+        }
     }
 
     /// Derives stepper prefill + target dress. The dress baselines on the LAST
@@ -29,25 +39,26 @@ enum FocusTargetLogic {
     ) -> Prefill {
         guard let suggestion else {
             return Prefill(weight: recent?.weight ?? 0, reps: recent?.reps ?? 10,
-                           weightDelta: nil, repsDelta: nil)
+                           weightDeltaLbs: nil, repsDelta: nil, lastBestWeight: lastBest?.weight)
         }
 
-        var weightDelta: String?
-        var repsDelta: String?
+        var weightDeltaLbs: Double?
+        var repsDelta: Int?
         if let lastBest {
             switch suggestion.basis {
             case .consistent:
                 let delta = suggestion.targetWeight - lastBest.weight
-                if delta > 0 { weightDelta = "+\(StepperLogic.format(delta)) lb" }
+                if delta > 0 { weightDeltaLbs = delta }
             case .improving:
                 let delta = suggestion.targetReps - lastBest.reps
-                if delta > 0 { repsDelta = "+\(delta)" }
+                if delta > 0 { repsDelta = delta }
             case .notEnoughData:
                 break
             }
         }
         return Prefill(weight: suggestion.targetWeight, reps: suggestion.targetReps,
-                       weightDelta: weightDelta, repsDelta: repsDelta)
+                       weightDeltaLbs: weightDeltaLbs, repsDelta: repsDelta,
+                       lastBestWeight: lastBest?.weight)
     }
 
     /// Heaviest set of a session — the dress baseline. Mirrors the algorithm's

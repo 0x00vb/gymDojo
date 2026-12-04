@@ -12,6 +12,7 @@ import SwiftData
 struct TodayView: View {
     @Bindable var workoutVM: WorkoutViewModel
 
+    @Environment(\.weightUnit) private var weightUnit
     @State private var todayVM = TodayViewModel()
     /// Day pending the "Replace Current Workout?" confirmation.
     @State private var confirmingDay: WorkoutDay?
@@ -279,7 +280,8 @@ struct TodayView: View {
             } label: {
                 YesterdayCard(
                     style: recent.style,
-                    volumeText: TodayStats.formatVolume(SessionMath.volume(of: recent)),
+                    volumeText: TodayStats.formatVolume(SessionMath.volume(of: recent), unit: weightUnit),
+                    unit: weightUnit,
                     setCount: SessionMath.setCount(of: recent),
                     prCount: SessionMath.e1RMPRCount(for: recent, allSessions: completedSessions)
                 )
@@ -293,7 +295,11 @@ struct TodayView: View {
             SectionHeader("This week")
             ThisWeekCard(
                 sessionCount: weekSessions.count,
-                volumeText: TodayStats.formatVolume(weekSessions.reduce(0) { $0 + SessionMath.volume(of: $1) }),
+                volumeText: TodayStats.formatVolume(
+                    weekSessions.reduce(0) { $0 + SessionMath.volume(of: $1) },
+                    unit: weightUnit
+                ),
+                unit: weightUnit,
                 setCount: weekSessions.reduce(0) { $0 + SessionMath.setCount(of: $1) },
                 cells: TodayStats.weekCells(sessions: weekSessions.map { ($0.date, $0.style) })
             )

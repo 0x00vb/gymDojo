@@ -39,6 +39,7 @@ struct HistoryListView: View {
 private struct HistoryContent: View {
     @Bindable var viewModel: HistoryViewModel
     let sessions: [WorkoutSession]
+    @Environment(\.weightUnit) private var weightUnit
     @Query(sort: \WorkoutDay.sortOrder) private var days: [WorkoutDay]
 
     var body: some View {
@@ -114,7 +115,7 @@ private struct HistoryContent: View {
         return HStack(spacing: 12) {
             SummaryStat(label: "This month", value: "\(monthSessions.count)", unit: "sessions")
             Rectangle().fill(Color.uplift.hairline).frame(width: 1)
-            SummaryStat(label: "Volume", value: TodayStats.formatCompactVolume(monthVolume), unit: "lb")
+            SummaryStat(label: "Volume", value: TodayStats.formatCompactVolume(monthVolume, unit: weightUnit), unit: weightUnit.label)
             Rectangle().fill(Color.uplift.hairline).frame(width: 1)
             SummaryStat(label: "PRs", value: "\(monthPRs)", tone: .uplift.pr)
         }
@@ -157,6 +158,7 @@ private struct HistoryContent: View {
 private struct HistorySessionRow: View {
     let session: WorkoutSession
     let prCount: Int
+    @Environment(\.weightUnit) private var weightUnit
 
     var body: some View {
         HStack(spacing: 12) {
@@ -183,7 +185,7 @@ private struct HistorySessionRow: View {
                     Text(session.date.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day()))
                         .font(.uplift.text(12, weight: .medium))
                     + Text(" · ").font(.uplift.text(12, weight: .medium))
-                    + Text("\(TodayStats.formatVolume(SessionMath.volume(of: session))) lb")
+                    + Text("\(TodayStats.formatVolume(SessionMath.volume(of: session), unit: weightUnit)) \(weightUnit.label)")
                         .font(.uplift.mono(12, weight: .medium))
                     + Text(" · ").font(.uplift.text(12, weight: .medium))
                     + Text("\(SessionMath.setCount(of: session)) sets")
@@ -199,7 +201,7 @@ private struct HistorySessionRow: View {
 
     private var rowAccessibilityLabel: String {
         var label = "\(session.style.name), \(session.date.formatted(.dateTime.weekday(.wide).month(.wide).day()))"
-        label += ", \(TodayStats.formatVolume(SessionMath.volume(of: session))) pounds, \(SessionMath.setCount(of: session)) sets"
+        label += ", \(TodayStats.formatVolume(SessionMath.volume(of: session), unit: weightUnit)) \(weightUnit.spokenName), \(SessionMath.setCount(of: session)) sets"
         if prCount > 0 {
             label += ", \(prCount) personal record\(prCount == 1 ? "" : "s")"
         }

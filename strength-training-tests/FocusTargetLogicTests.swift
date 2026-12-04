@@ -19,7 +19,8 @@ final class FocusTargetLogicTests: XCTestCase {
             lastBest: (weight: 225, reps: 5)
         )
         XCTAssertEqual(p.weight, 230)
-        XCTAssertEqual(p.weightDelta, "+5 lb")   // vs LAST SESSION, not the average
+        XCTAssertEqual(p.weightDeltaLbs, 5)   // vs LAST SESSION, not the average
+        XCTAssertEqual(p.weightDeltaText(unit: .pounds), "+5 lb")
         XCTAssertNil(p.repsDelta)
     }
 
@@ -32,7 +33,7 @@ final class FocusTargetLogicTests: XCTestCase {
             lastBest: (weight: 15, reps: 15)
         )
         XCTAssertEqual(p.weight, 15)
-        XCTAssertNil(p.weightDelta)
+        XCTAssertNil(p.weightDeltaLbs)
         XCTAssertNil(p.repsDelta)
     }
 
@@ -43,7 +44,8 @@ final class FocusTargetLogicTests: XCTestCase {
             recent: RecentAverage(weight: 11.67, reps: 12, sessionCount: 3),
             lastBest: (weight: 10, reps: 12)
         )
-        XCTAssertEqual(p.weightDelta, "+5 lb")
+        XCTAssertEqual(p.weightDeltaLbs, 5)
+        XCTAssertEqual(p.weightDeltaText(unit: .pounds), "+5 lb")
     }
 
     func test_improving_repBumpAboveLastSession_dressesReps() {
@@ -53,8 +55,9 @@ final class FocusTargetLogicTests: XCTestCase {
             lastBest: (weight: 40, reps: 10)
         )
         XCTAssertEqual(p.reps, 11)
-        XCTAssertEqual(p.repsDelta, "+1")
-        XCTAssertNil(p.weightDelta)
+        XCTAssertEqual(p.repsDelta, 1)
+        XCTAssertEqual(p.repsDeltaText, "+1")
+        XCTAssertNil(p.weightDeltaLbs)
     }
 
     func test_improving_targetRepsNotAboveLastSession_staysNeutral() {
@@ -65,7 +68,7 @@ final class FocusTargetLogicTests: XCTestCase {
             lastBest: (weight: 40, reps: 12)
         )
         XCTAssertNil(p.repsDelta)
-        XCTAssertNil(p.weightDelta)
+        XCTAssertNil(p.weightDeltaLbs)
     }
 
     func test_notEnoughData_prefillsWithoutDress() {
@@ -75,7 +78,7 @@ final class FocusTargetLogicTests: XCTestCase {
             lastBest: (weight: 50, reps: 8)
         )
         XCTAssertEqual(p.weight, 50)
-        XCTAssertNil(p.weightDelta)
+        XCTAssertNil(p.weightDeltaLbs)
         XCTAssertNil(p.repsDelta)
     }
 
@@ -83,7 +86,7 @@ final class FocusTargetLogicTests: XCTestCase {
         let p = FocusTargetLogic.prefill(suggestion: nil, recent: nil, lastBest: nil)
         XCTAssertEqual(p.weight, 0)
         XCTAssertEqual(p.reps, 10)
-        XCTAssertNil(p.weightDelta)
+        XCTAssertNil(p.weightDeltaLbs)
         XCTAssertNil(p.repsDelta)
     }
 
@@ -94,7 +97,7 @@ final class FocusTargetLogicTests: XCTestCase {
             lastBest: nil
         )
         XCTAssertEqual(p.weight, 230)
-        XCTAssertNil(p.weightDelta)
+        XCTAssertNil(p.weightDeltaLbs)
     }
 
     func test_fractionalWeightDelta_formats() {
@@ -103,7 +106,8 @@ final class FocusTargetLogicTests: XCTestCase {
             recent: RecentAverage(weight: 47.5, reps: 12, sessionCount: 2),
             lastBest: (weight: 47.5, reps: 12)
         )
-        XCTAssertEqual(p.weightDelta, "+2.5 lb")
+        XCTAssertEqual(p.weightDeltaLbs, 2.5)
+        XCTAssertEqual(p.weightDeltaText(unit: .pounds), "+2.5 lb")
     }
 
     // MARK: - lastBest (dress baseline, mirrors algorithm bestSet convention)

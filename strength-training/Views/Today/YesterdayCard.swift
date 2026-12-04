@@ -9,7 +9,8 @@ import SwiftUI
 /// purely presentational.
 struct YesterdayCard: View {
     let style: DayStyle
-    let volumeText: String   // "12,840"
+    let volumeText: String   // "12,840" already converted to `unit`
+    var unit: WeightUnit = .pounds
     let setCount: Int
     let prCount: Int
 
@@ -23,7 +24,7 @@ struct YesterdayCard: View {
                     .kerning(-0.2)
                     .foregroundStyle(Color.uplift.fg)
                 (
-                    Text("\(volumeText) lb").font(.uplift.mono(12, weight: .medium))
+                    Text("\(volumeText) \(unit.label)").font(.uplift.mono(12, weight: .medium))
                     + Text(" · ").font(.uplift.text(12, weight: .medium))
                     + Text("\(setCount) sets").font(.uplift.text(12, weight: .medium))
                 )
@@ -60,7 +61,7 @@ struct YesterdayCard: View {
     }
 
     private var cardAccessibilityLabel: String {
-        var label = "\(style.name), \(volumeText) pounds, \(setCount) sets"
+        var label = "\(style.name), \(volumeText) \(unit.spokenName), \(setCount) sets"
         if prCount > 0 {
             let plural = prCount == 1 ? "" : "s"
             label += ", \(prCount) personal record\(plural)"

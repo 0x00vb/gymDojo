@@ -19,6 +19,7 @@ struct ExerciseListRow: View {
     let targetWeight: Double? // progression target (fallback: recent avg weight)
     let targetReps: Int?      // recent avg reps
     let state: RowState
+    @Environment(\.weightUnit) private var weightUnit
 
     private var isActive: Bool { state == .active }
     private var isCompleted: Bool { state == .completed }
@@ -64,11 +65,11 @@ struct ExerciseListRow: View {
     private var subtitleText: Text {
         let setsPrefix: Text = lastSets.map { Text("\($0) sets · ").foregroundColor(.uplift.fgMuted) } ?? Text("")
         if let targetWeight, let targetReps {
-            return setsPrefix + PairText.pair(weight: targetWeight, reps: targetReps, font: .uplift.mono(12, weight: .medium))
+            return setsPrefix + PairText.pair(weight: targetWeight, reps: targetReps, unit: weightUnit, font: .uplift.mono(12, weight: .medium))
         } else if let targetReps {
             return setsPrefix + Text("\(targetReps)").foregroundColor(.uplift.repsTint)
         } else if let targetWeight {
-            return setsPrefix + Text(StepperLogic.format(targetWeight)).foregroundColor(.uplift.weightTint)
+            return setsPrefix + Text(weightUnit.format(fromLbs: targetWeight)).foregroundColor(.uplift.weightTint)
         }
         return setsPrefix
     }
@@ -76,11 +77,11 @@ struct ExerciseListRow: View {
     private var accessibilitySubtitle: String {
         let setsPart = lastSets.map { "\($0) sets, " } ?? ""
         if let targetWeight, let targetReps {
-            return "\(setsPart)\(StepperLogic.format(targetWeight)) pounds by \(targetReps)"
+            return "\(setsPart)\(weightUnit.format(fromLbs: targetWeight)) \(weightUnit.spokenName) by \(targetReps)"
         } else if let targetReps {
             return "\(setsPart)\(targetReps) reps"
         } else if let targetWeight {
-            return "\(setsPart)\(StepperLogic.format(targetWeight)) pounds"
+            return "\(setsPart)\(weightUnit.format(fromLbs: targetWeight)) \(weightUnit.spokenName)"
         }
         return "no history"
     }

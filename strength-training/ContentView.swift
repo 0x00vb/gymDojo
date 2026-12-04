@@ -14,6 +14,11 @@ struct ContentView: View {
     @State private var healthKitService = HealthKitWorkoutService()
     @State private var cloudKitSyncService = CloudKitSyncService()
     @State private var selectedTab = "workout"
+    @AppStorage(WeightUnit.storageKey) private var weightUnitRaw = WeightUnit.kilograms.rawValue
+
+    private var weightUnit: WeightUnit {
+        WeightUnit(rawValue: weightUnitRaw) ?? .kilograms
+    }
 
     var body: some View {
         Group {
@@ -45,6 +50,7 @@ struct ContentView: View {
             }
         }
         .tint(Color.uplift.accent)
+        .environment(\.weightUnit, weightUnit)
         .onAppear {
             SeedData.migrateExerciseNames(context: modelContext)
             SeedData.deduplicateExercises(context: modelContext)

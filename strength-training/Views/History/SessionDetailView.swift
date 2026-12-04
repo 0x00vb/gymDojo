@@ -8,6 +8,7 @@ import SwiftData
 
 struct SessionDetailView: View {
     @Environment(\.modelContext) private var modelContext
+    @Environment(\.weightUnit) private var weightUnit
     let session: WorkoutSession
 
     @State private var healthStats: HealthKitWorkoutStats?
@@ -91,7 +92,7 @@ struct SessionDetailView: View {
             Stat(label: "Duration",
                  value: healthStats.map { "\(max(1, Int(($0.duration / 60).rounded())))" } ?? "—",
                  unit: healthStats == nil ? nil : "min")
-            Stat(label: "Volume", value: TodayStats.formatVolume(SessionMath.volume(of: session)), unit: "lb")
+            Stat(label: "Volume", value: TodayStats.formatVolume(SessionMath.volume(of: session), unit: weightUnit), unit: weightUnit.label)
             Stat(label: "Sets", value: "\(SessionMath.setCount(of: session))")
             Stat(label: "PRs", value: "\(prNames.count)", tone: prNames.isEmpty ? .uplift.fg : .uplift.pr)
         }
@@ -204,6 +205,7 @@ private struct LiftCard: View {
     let record: ExerciseRecord
     let sessionDate: Date
     let modelContext: ModelContext
+    @Environment(\.weightUnit) private var weightUnit
 
     private var sortedSets: [SetRecord] {
         record.setsArray.sorted { $0.setNumber < $1.setNumber }
@@ -261,7 +263,7 @@ private struct LiftCard: View {
             }
             Spacer()
             VStack(alignment: .trailing, spacing: 2) {
-                Text("\(StepperLogic.format(topWeight)) lb")
+                Text("\(weightUnit.format(fromLbs: topWeight)) \(weightUnit.label)")
                     .font(.uplift.mono(14, weight: .semibold))
                     .foregroundStyle(Color.uplift.weightTint)
                 trendLine
@@ -295,7 +297,7 @@ private struct LiftCard: View {
             HStack(spacing: 3) {
                 Image(systemName: d > 0 ? "arrow.up.right" : (d < 0 ? "arrow.down.right" : "arrow.right"))
                     .font(.system(size: 9, weight: .bold))
-                Text("\(d >= 0 ? "+" : "")\(String(format: "%.0f", d)) e1RM")
+                Text("\(d >= 0 ? "+" : "")\(weightUnit.format(fromLbs: d)) e1RM")
                     .font(.uplift.mono(11, weight: .semibold))
             }
             .foregroundStyle(d > 0 ? Color.uplift.up : (d < 0 ? Color.uplift.down : Color.uplift.flat))
@@ -316,11 +318,11 @@ private struct LiftCard: View {
                     .background(Capsule().fill(Color.uplift.customBadge.opacity(0.16)))
             }
             Spacer()
-            PairText.pair(weight: set.weightLbs, reps: set.reps, font: .uplift.mono(13, weight: .semibold))
+            PairText.pair(weight: set.weightLbs, reps: set.reps, unit: weightUnit, font: .uplift.mono(13, weight: .semibold))
         }
         .padding(.vertical, 9)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Set \(set.setNumber)\(set.isWarmup ? ", warmup" : ""), \(StepperLogic.format(set.weightLbs)) pounds, \(set.reps) reps")
+        .accessibilityLabel("Set \(set.setNumber)\(set.isWarmup ? ", warmup" : ""), \(weightUnit.format(fromLbs: set.weightLbs)) \(weightUnit.spokenName), \(set.reps) reps")
     }
 
     // MARK: - Computations (ported verbatim from the old ExerciseHeaderRow)

@@ -71,19 +71,22 @@ enum TodayStats {
 
     // MARK: - Volume formatting
 
-    /// "12,840" — grouped, no fraction (rounded).
-    static func formatVolume(_ lbs: Double) -> String {
+    /// "12,840" — grouped, no fraction (rounded). Pass a unit to convert the
+    /// stored pound volume into the user's display unit first.
+    static func formatVolume(_ lbs: Double, unit: WeightUnit = .pounds) -> String {
+        let value = unit.displayValue(fromLbs: lbs)
         let formatter = NumberFormatter()
         formatter.numberStyle = .decimal
         formatter.maximumFractionDigits = 0
         formatter.locale = Locale(identifier: "en_US")
-        return formatter.string(from: NSNumber(value: lbs.rounded())) ?? String(Int(lbs.rounded()))
+        return formatter.string(from: NSNumber(value: value.rounded())) ?? String(Int(value.rounded()))
     }
 
     /// "9,840" below 10k; "187k" (rounded) at 10k and above — for tight strips.
-    static func formatCompactVolume(_ lbs: Double) -> String {
-        lbs >= 10_000
-            ? "\(Int((lbs / 1000).rounded()))k"
-            : formatVolume(lbs)
+    static func formatCompactVolume(_ lbs: Double, unit: WeightUnit = .pounds) -> String {
+        let value = unit.displayValue(fromLbs: lbs)
+        return value >= 10_000
+            ? "\(Int((value / 1000).rounded()))k"
+            : formatVolume(lbs, unit: unit)
     }
 }

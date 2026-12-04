@@ -32,6 +32,7 @@ struct ProgressDashboardView: View {
 
 private struct ProgressDashboardContent: View {
     @Bindable var viewModel: ProgressDashboardViewModel
+    @Environment(\.weightUnit) private var weightUnit
 
     var body: some View {
         ScrollView {
@@ -81,8 +82,8 @@ private struct ProgressDashboardContent: View {
                 .font(.uplift.text(13, weight: .semibold))
                 .foregroundStyle(Color.uplift.fgMuted)
             HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Num(TodayStats.formatVolume(viewModel.totalVolume), size: 42)
-                Text("lb")
+                Num(TodayStats.formatVolume(viewModel.totalVolume, unit: weightUnit), size: 42)
+                Text(weightUnit.label)
                     .font(.uplift.text(18, weight: .medium))
                     .foregroundStyle(Color.uplift.fgMuted)
                 Spacer()
@@ -110,7 +111,7 @@ private struct ProgressDashboardContent: View {
     }
 
     private var headlineAccessibility: String {
-        var label = "Total volume \(TodayStats.formatVolume(viewModel.totalVolume)) pounds"
+        var label = "Total volume \(TodayStats.formatVolume(viewModel.totalVolume, unit: weightUnit)) \(weightUnit.spokenName)"
         if let delta = viewModel.totalVolumeDeltaPercent {
             label += ", \(delta >= 0 ? "up" : "down") \(abs(Int(delta.rounded()))) percent vs previous period"
         }
@@ -120,21 +121,21 @@ private struct ProgressDashboardContent: View {
     private var strengthScoreCard: some View {
         HStack(spacing: 14) {
             Stat(label: "Strength score",
-                 value: TodayStats.formatVolume(viewModel.strengthScore),
-                 unit: "lb e1RM")
+                 value: TodayStats.formatVolume(viewModel.strengthScore, unit: weightUnit),
+                 unit: "\(weightUnit.label) e1RM")
             Spacer()
             let trend = viewModel.strengthScoreTrend
             HStack(spacing: 3) {
                 Image(systemName: trend.systemImage)
                     .font(.system(size: 11, weight: .bold))
-                Text("\(viewModel.strengthScoreDelta >= 0 ? "+" : "")\(Int(viewModel.strengthScoreDelta.rounded()))")
+                Text("\(viewModel.strengthScoreDelta >= 0 ? "+" : "")\(weightUnit.wholeValue(fromLbs: viewModel.strengthScoreDelta))")
                     .font(.uplift.mono(12, weight: .semibold))
             }
             .foregroundStyle(trendColor(trend))
             .padding(.horizontal, 8)
             .padding(.vertical, 3)
             .background(Capsule().fill(trendColor(trend).opacity(0.16)))
-            .accessibilityLabel("Change vs one month ago: \(Int(viewModel.strengthScoreDelta.rounded())) pounds")
+            .accessibilityLabel("Change vs one month ago: \(weightUnit.wholeValue(fromLbs: viewModel.strengthScoreDelta)) \(weightUnit.spokenName)")
         }
         .padding(16)
         .background {
@@ -186,6 +187,7 @@ private struct ProgressDashboardContent: View {
 
 private struct LiftProgressRow: View {
     let lift: ProgressDashboardViewModel.LiftProgress
+    @Environment(\.weightUnit) private var weightUnit
 
     var body: some View {
         HStack(spacing: 14) {
@@ -212,11 +214,11 @@ private struct LiftProgressRow: View {
                 .frame(height: 4)
             }
             VStack(alignment: .trailing, spacing: 2) {
-                Text(StepperLogic.format(lift.topWeight))
+                Text(weightUnit.format(fromLbs: lift.topWeight))
                     .font(.uplift.mono(16, weight: .semibold))
                     .foregroundStyle(Color.uplift.fg)
                 if let delta = lift.deltaInRange, delta != 0 {
-                    Text("\(delta > 0 ? "+" : "")\(StepperLogic.format(delta)) lb")
+                    Text("\(delta > 0 ? "+" : "")\(weightUnit.format(fromLbs: delta)) \(weightUnit.label)")
                         .font(.uplift.mono(11, weight: .semibold))
                         .foregroundStyle(delta > 0 ? Color.uplift.up : Color.uplift.down)
                 } else {
@@ -246,9 +248,9 @@ private struct LiftProgressRow: View {
     }
 
     private var rowAccessibility: String {
-        var label = "\(lift.exercise.name), top weight \(StepperLogic.format(lift.topWeight)) pounds"
+        var label = "\(lift.exercise.name), top weight \(weightUnit.format(fromLbs: lift.topWeight)) \(weightUnit.spokenName)"
         if let delta = lift.deltaInRange, delta != 0 {
-            label += ", \(delta > 0 ? "up" : "down") \(StepperLogic.format(abs(delta))) pounds in range"
+            label += ", \(delta > 0 ? "up" : "down") \(weightUnit.format(fromLbs: abs(delta))) \(weightUnit.spokenName) in range"
         }
         if lift.hasPRInRange { label += ", personal record" }
         return label

@@ -27,6 +27,9 @@ struct SettingsView: View {
     @AppStorage("progressionAggressiveness")
     private var aggressiveness: String = ProgressionAggressiveness.moderate.rawValue
 
+    @AppStorage(WeightUnit.storageKey)
+    private var weightUnit: String = WeightUnit.kilograms.rawValue
+
     var body: some View {
         NavigationStack {
             List {
@@ -66,6 +69,23 @@ struct SettingsView: View {
 
                 Section {
                     UpliftSegmentedControl(
+                        segments: WeightUnit.allCases.map { unit in
+                            UpliftSegment(id: unit.rawValue, label: unit.title)
+                        },
+                        selection: $weightUnit
+                    )
+                    .listRowInsets(EdgeInsets())
+                    .padding(.vertical, 4)
+                    .listRowBackground(Color.clear)
+                } header: {
+                    sectionHeader("Units")
+                } footer: {
+                    sectionFooter("Choose kilograms or pounds. Workout history is converted automatically.")
+                }
+                .listRowBackground(Color.uplift.surface2)
+
+                Section {
+                    UpliftSegmentedControl(
                         segments: ProgressionAggressiveness.allCases.map { mode in
                             UpliftSegment(id: mode.rawValue, label: mode.rawValue)
                         },
@@ -81,7 +101,9 @@ struct SettingsView: View {
                 }
                 .listRowBackground(Color.uplift.surface2)
 
-                iCloudSyncSection
+                if CloudKitSupport.isEnabled {
+                    iCloudSyncSection
+                }
 
                 Section {
                     Button(action: exportBackup) {

@@ -12,8 +12,8 @@ import SwiftUI
 enum PairText {
     /// "225 × 5" or "225 × 5 · 5 · 4" (a same-weight run). An empty `reps`
     /// renders the weight alone — no dangling separator.
-    static func pair(weight: Double, reps: [Int], font: Font) -> Text {
-        var text = Text(StepperLogic.format(weight)).font(font).foregroundColor(.uplift.weightTint)
+    static func pair(weight: Double, reps: [Int], unit: WeightUnit = .pounds, font: Font) -> Text {
+        var text = Text(unit.format(fromLbs: weight)).font(font).foregroundColor(.uplift.weightTint)
         guard !reps.isEmpty else { return text }
         text = text + Text(" × ").font(font).foregroundColor(.uplift.fgDim)
         for (index, rep) in reps.enumerated() {
@@ -25,7 +25,7 @@ enum PairText {
         return text
     }
 
-    static func pair(weight: Double, reps: Int, font: Font) -> Text {
-        pair(weight: weight, reps: [reps], font: font)
+    static func pair(weight: Double, reps: Int, unit: WeightUnit = .pounds, font: Font) -> Text {
+        pair(weight: weight, reps: [reps], unit: unit, font: font)
     }
 }

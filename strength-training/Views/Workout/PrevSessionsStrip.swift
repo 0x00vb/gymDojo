@@ -10,6 +10,7 @@ import SwiftUI
 /// cards; sets wrap to one line per same-weight run.
 struct PrevSessionsStrip: View {
     let entries: [PrevSessionsStripData.Entry]
+    @Environment(\.weightUnit) private var weightUnit
 
     var body: some View {
         if entries.isEmpty {
@@ -48,7 +49,7 @@ struct PrevSessionsStrip: View {
                 .foregroundStyle(Color.uplift.fgDim)
             VStack(alignment: .leading, spacing: 3) {
                 ForEach(Array(entry.runs.enumerated()), id: \.offset) { _, run in
-                    PairText.pair(weight: run.weight, reps: run.reps, font: .uplift.mono(12, weight: .semibold))
+                    PairText.pair(weight: run.weight, reps: run.reps, unit: weightUnit, font: .uplift.mono(12, weight: .semibold))
                         .kerning(-0.2)
                 }
             }
@@ -65,7 +66,7 @@ struct PrevSessionsStrip: View {
                 .strokeBorder(Color.uplift.hairline, lineWidth: 0.5)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(entry.dateLabel): \(entry.linesAccessibility)")
+        .accessibilityLabel("\(entry.dateLabel): \(entry.linesAccessibility(unit: weightUnit))")
     }
 
     private var emptyState: some View {

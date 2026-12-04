@@ -33,8 +33,19 @@ struct ExerciseDrillDownView: View {
 
 private struct DrillDownContent: View {
     @Bindable var viewModel: ExerciseDrillDownViewModel
+    @Environment(\.weightUnit) private var weightUnit
 
     private var exercise: Exercise { viewModel.exercise }
+
+    private var displayTopSetBars: [AnnotatedChartDataPoint] {
+        viewModel.topSetBars.map {
+            AnnotatedChartDataPoint(
+                date: $0.date,
+                value: weightUnit.displayValue(fromLbs: $0.value),
+                isPR: $0.isPR
+            )
+        }
+    }
 
     var body: some View {
         ScrollView {
@@ -116,7 +127,7 @@ private struct DrillDownContent: View {
                         .font(.uplift.text(13, weight: .semibold))
                         .foregroundStyle(Color.uplift.fgMuted)
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
-                        PairText.pair(weight: best.weight, reps: best.reps, font: .uplift.display(22, weight: .semibold))
+                        PairText.pair(weight: best.weight, reps: best.reps, unit: weightUnit, font: .uplift.display(22, weight: .semibold))
                         Text(PrevSessionsStripData.relativeLabel(for: best.date).lowercased())
                             .font(.uplift.text(12, weight: .medium))
                             .foregroundStyle(Color.uplift.fgDim)
@@ -127,7 +138,7 @@ private struct DrillDownContent: View {
                     Text("1RM est.")
                         .font(.uplift.text(13, weight: .semibold))
                         .foregroundStyle(Color.uplift.fgMuted)
-                    Num("\(Int((viewModel.allTimeE1RM ?? 0).rounded()))", size: 18, weight: .semibold)
+                    Num("\(weightUnit.wholeValue(fromLbs: viewModel.allTimeE1RM ?? 0))", size: 18, weight: .semibold)
                 }
             }
             .padding(16)
@@ -136,7 +147,7 @@ private struct DrillDownContent: View {
                     .fill(.neuRaised)
             }
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel("Personal best \(StepperLogic.format(best.weight)) pounds for \(best.reps) reps, estimated 1 rep max \(Int((viewModel.allTimeE1RM ?? 0).rounded())) pounds")
+            .accessibilityLabel("Personal best \(weightUnit.format(fromLbs: best.weight)) \(weightUnit.spokenName) for \(best.reps) reps, estimated 1 rep max \(weightUnit.wholeValue(fromLbs: viewModel.allTimeE1RM ?? 0)) \(weightUnit.spokenName)")
         }
     }
 
@@ -181,7 +192,7 @@ private struct DrillDownContent: View {
                     .frame(maxWidth: .infinity)
                     .frame(height: 90)
             } else {
-                Chart(viewModel.topSetBars) { bar in
+                Chart(displayTopSetBars) { bar in
                     BarMark(
                         x: .value("Date", bar.date, unit: .day),
                         y: .value("Value", bar.value)
@@ -243,7 +254,7 @@ private struct DrillDownContent: View {
                             .foregroundStyle(Color.uplift.fgMuted)
                     }
                     Spacer()
-                    PairText.pair(weight: session.topWeight, reps: session.topReps, font: .uplift.mono(14, weight: .semibold))
+                    PairText.pair(weight: session.topWeight, reps: session.topReps, unit: weightUnit, font: .uplift.mono(14, weight: .semibold))
                 }
                 .padding(13)
                 .background {
@@ -251,7 +262,7 @@ private struct DrillDownContent: View {
                         .fill(.neuRaised)
                 }
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel("\(PrevSessionsStripData.relativeLabel(for: session.date)), \(session.sets) sets, top set \(StepperLogic.format(session.topWeight)) pounds for \(session.topReps) reps\(session.isPR ? ", personal record" : "")")
+                .accessibilityLabel("\(PrevSessionsStripData.relativeLabel(for: session.date)), \(session.sets) sets, top set \(weightUnit.format(fromLbs: session.topWeight)) \(weightUnit.spokenName) for \(session.topReps) reps\(session.isPR ? ", personal record" : "")")
             }
         }
     }

@@ -8,6 +8,11 @@ import Charts
 
 struct MuscleGroupVolumeChart: View {
     let volumes: [MuscleGroupVolume]
+    @Environment(\.weightUnit) private var weightUnit
+
+    private var displayVolumes: [MuscleGroupVolume] {
+        volumes.map { MuscleGroupVolume(muscleGroup: $0.muscleGroup, volume: weightUnit.displayValue(fromLbs: $0.volume)) }
+    }
 
     var body: some View {
         Group {
@@ -18,7 +23,7 @@ struct MuscleGroupVolumeChart: View {
                     .frame(maxWidth: .infinity)
                     .frame(height: 120)
             } else {
-                Chart(volumes) { item in
+                Chart(displayVolumes) { item in
                     BarMark(
                         x: .value("Volume", item.volume),
                         y: .value("Muscle", item.muscleGroup)

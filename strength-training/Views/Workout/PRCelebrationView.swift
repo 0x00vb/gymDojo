@@ -12,6 +12,7 @@ import SwiftUI
 struct PRCelebrationView: View {
     let context: PRCelebrationContext
     let onDismiss: () -> Void
+    @Environment(\.weightUnit) private var weightUnit
 
     @State private var appeared = false
 
@@ -69,11 +70,11 @@ struct PRCelebrationView: View {
                     .foregroundStyle(Color.uplift.pr)
                     .padding(.top, 8)
 
-                Num(StepperLogic.format(context.weight), size: 120)
+                Num(weightUnit.format(fromLbs: context.weight), size: 120)
                     .scaleEffect(appeared ? 1 : 0.85)
                     .padding(.top, 2)
 
-                Text("pounds × \(context.reps) rep\(context.reps == 1 ? "" : "s")")
+                Text("\(weightUnit.spokenName) × \(context.reps) rep\(context.reps == 1 ? "" : "s")")
                     .font(.uplift.text(18, weight: .medium))
                     .kerning(-0.2)
                     .foregroundStyle(Color.uplift.fgMuted)
@@ -86,7 +87,7 @@ struct PRCelebrationView: View {
 
                 (
                     Text("1RM est. ").font(.uplift.text(13, weight: .medium))
-                    + Text("\(Int(context.e1RM.rounded())) lb").font(.uplift.mono(13, weight: .semibold))
+                    + Text("\(weightUnit.wholeValue(fromLbs: context.e1RM)) \(weightUnit.label)").font(.uplift.mono(13, weight: .semibold))
                 )
                 .foregroundStyle(Color.uplift.fgMuted)
                 .padding(.top, 4)
@@ -115,7 +116,7 @@ struct PRCelebrationView: View {
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(
-            "Personal record. \(context.exerciseName), \(StepperLogic.format(context.weight)) pounds for \(context.reps) reps."
+            "Personal record. \(context.exerciseName), \(weightUnit.format(fromLbs: context.weight)) \(weightUnit.spokenName) for \(context.reps) reps."
         )
         .onAppear {
             HapticService.workoutCompleted()
@@ -127,12 +128,12 @@ struct PRCelebrationView: View {
     /// (a rep-driven PR at equal/lower weight has no meaningful weight gain).
     private var deltaPillText: String {
         if context.weightDelta > 0 {
-            return "+\(StepperLogic.format(context.weightDelta)) lb"
+            return "+\(weightUnit.format(fromLbs: context.weightDelta)) \(weightUnit.label)"
         }
         let e1rmDelta = context.e1RM - E1RM.estimate(
             weightLbs: context.previousWeight, reps: context.previousReps
         )
-        return "+\(StepperLogic.format(e1rmDelta)) lb est. 1RM"
+        return "+\(weightUnit.format(fromLbs: e1rmDelta)) \(weightUnit.label) est. 1RM"
     }
 
     private var deltaCard: some View {
@@ -142,7 +143,7 @@ struct PRCelebrationView: View {
                     .font(.uplift.text(13, weight: .semibold))
                     .foregroundStyle(Color.uplift.fgMuted)
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    PairText.pair(weight: context.previousWeight, reps: context.previousReps, font: .uplift.display(22, weight: .semibold))
+                    PairText.pair(weight: context.previousWeight, reps: context.previousReps, unit: weightUnit, font: .uplift.display(22, weight: .semibold))
                     Text(context.previousDateLabel)
                         .font(.uplift.text(12, weight: .medium))
                         .foregroundStyle(Color.uplift.fgDim)
@@ -167,7 +168,7 @@ struct PRCelebrationView: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(
-            "Previous best \(StepperLogic.format(context.previousWeight)) pounds for \(context.previousReps) reps, \(context.previousDateLabel). Up \(deltaPillText)."
+            "Previous best \(weightUnit.format(fromLbs: context.previousWeight)) \(weightUnit.spokenName) for \(context.previousReps) reps, \(context.previousDateLabel). Up \(deltaPillText)."
         )
     }
 }

@@ -16,6 +16,7 @@ struct FocusView: View {
     let totalLifts: Int
 
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.weightUnit) private var weightUnit
     @State private var focusVM: FocusViewModel?
 
     private var loggedSets: [SetRecord] {
@@ -102,11 +103,11 @@ struct FocusView: View {
         }
         .onAppear {
             if focusVM == nil {
-                focusVM = FocusViewModel(prefill: currentPrefill())
+                focusVM = FocusViewModel(prefill: currentPrefill(), unit: weightUnit)
             }
         }
         .onChange(of: workoutVM.selectedMode) {
-            focusVM?.apply(prefill: currentPrefill())
+            focusVM?.apply(prefill: currentPrefill(), unit: weightUnit)
         }
     }
 
@@ -164,19 +165,29 @@ struct FocusView: View {
         @Bindable var vm = focusVM
         return HStack(spacing: 10) {
             UpliftStepper(
-                label: "Weight", unit: "lb",
-                value: $vm.weight, step: 5, range: 0...1000,
-                targetDelta: focusVM.weightDelta,
+                label: "Weight", unit: weightUnit.label,
+                value: weightBinding(focusVM),
+                step: weightUnit.step,
+                range: 0...weightUnit.displayValue(fromLbs: 1000),
+                targetDelta: focusVM.weightDeltaText(unit: weightUnit),
                 onUserEdit: { focusVM.userEdited() }
             )
             UpliftStepper(
                 label: "Reps",
                 value: $vm.reps, step: 1, range: 1...100,
-                targetDelta: focusVM.repsDelta,
+                targetDelta: focusVM.repsDeltaText,
                 onUserEdit: { focusVM.userEdited() }
             )
         }
         .padding(.horizontal, 12)
+    }
+
+    /// The stepper works in display units; the view model and storage stay in pounds.
+    private func weightBinding(_ focusVM: FocusViewModel) -> Binding<Double> {
+        Binding(
+            get: { weightUnit.displayValue(fromLbs: focusVM.weight) },
+            set: { focusVM.weight = weightUnit.lbs(fromDisplay: $0) }
+        )
     }
 
     private func actionBar(_ focusVM: FocusViewModel) -> some View {

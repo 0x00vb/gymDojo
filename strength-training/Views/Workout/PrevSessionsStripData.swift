@@ -34,11 +34,11 @@ enum PrevSessionsStripData {
         let runs: [Run]       // one run per consecutive same-weight streak
 
         /// "20 pounds by 15, 9 reps" style a11y string, one clause per run.
-        var linesAccessibility: String {
+        func linesAccessibility(unit: WeightUnit = .pounds) -> String {
             runs
                 .map { run in
                     let reps = run.reps.map(String.init).joined(separator: ", ")
-                    return "\(StepperLogic.format(run.weight)) pounds by \(reps) reps"
+                    return "\(unit.format(fromLbs: run.weight)) \(unit.spokenName) by \(reps) reps"
                 }
                 .joined(separator: ", ")
         }

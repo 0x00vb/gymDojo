@@ -23,7 +23,7 @@ struct strength_trainingApp: App {
         ])
         let config = ModelConfiguration(
             schema: schema,
-            cloudKitDatabase: .automatic
+            cloudKitDatabase: CloudKitSupport.isEnabled ? .automatic : .none
         )
         do {
             container = try ModelContainer(for: schema, configurations: [config])

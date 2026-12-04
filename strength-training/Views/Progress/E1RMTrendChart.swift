@@ -8,6 +8,7 @@ import Charts
 
 struct E1RMTrendChart: View {
     let data: [AnnotatedChartDataPoint]
+    @Environment(\.weightUnit) private var weightUnit
 
     var body: some View {
         Group {
@@ -22,7 +23,7 @@ struct E1RMTrendChart: View {
                     ForEach(data) { point in
                         LineMark(
                             x: .value("Date", point.date),
-                            y: .value("e1RM", point.value)
+                            y: .value("e1RM", weightUnit.displayValue(fromLbs: point.value))
                         )
                         .interpolationMethod(.catmullRom)
                         .foregroundStyle(Color.uplift.accent)
@@ -30,7 +31,7 @@ struct E1RMTrendChart: View {
                         if point.isPR {
                             PointMark(
                                 x: .value("Date", point.date),
-                                y: .value("e1RM", point.value)
+                                y: .value("e1RM", weightUnit.displayValue(fromLbs: point.value))
                             )
                             .symbol(.asterisk)
                             .symbolSize(120)
@@ -43,7 +44,7 @@ struct E1RMTrendChart: View {
                         } else {
                             PointMark(
                                 x: .value("Date", point.date),
-                                y: .value("e1RM", point.value)
+                                y: .value("e1RM", weightUnit.displayValue(fromLbs: point.value))
                             )
                             .symbolSize(30)
                             .foregroundStyle(Color.uplift.accent)

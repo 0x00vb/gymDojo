@@ -59,7 +59,7 @@ final class PrevSessionsStripDataTests: XCTestCase {
             id: UUID(), dateLabel: "3 wk ago",
             runs: [.init(weight: 20, reps: [15, 15]), .init(weight: 25, reps: [9])]
         )
-        XCTAssertEqual(entry.linesAccessibility, "20 pounds by 15, 15 reps, 25 pounds by 9 reps")
+        XCTAssertEqual(entry.linesAccessibility(unit: .pounds), "20 pounds by 15, 15 reps, 25 pounds by 9 reps")
     }
 
     // MARK: - relativeLabel
