@@ -13,7 +13,7 @@ struct E1RMTrendChart: View {
     var body: some View {
         Group {
             if data.isEmpty {
-                Text("Complete workouts to see your estimated 1RM trend")
+                Text("Log a few sessions to see the trend")
                     .font(.uplift.text(13, weight: .medium))
                     .foregroundStyle(Color.uplift.fgDim)
                     .frame(maxWidth: .infinity)

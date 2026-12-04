@@ -17,6 +17,7 @@ enum Motion {
     static let press = Animation.timingCurve(0.23, 1, 0.32, 1, duration: 0.16)
     static let snappy = Animation.spring(duration: 0.3, bounce: 0)
     static let smooth = Animation.spring(duration: 0.42, bounce: 0.06)
+    static let reveal = Animation.spring(duration: 0.52, bounce: 0.04)
     static let celebrate = Animation.spring(duration: 0.6, bounce: 0.28)
     static let reduced = Animation.easeOut(duration: 0.18)
 }
@@ -59,6 +60,31 @@ extension View {
     /// `.transition(.settle)`, or a plain fade under Reduce Motion.
     func settleTransition() -> some View {
         modifier(SettleTransitionModifier())
+    }
+
+    /// One-time entrance for a screen section. Stagger a handful of sections
+    /// by passing 0.04–0.08s steps; never animate every row.
+    func reveal(delay: Double = 0) -> some View {
+        modifier(RevealModifier(delay: delay))
+    }
+}
+
+private struct RevealModifier: ViewModifier {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var shown = false
+    let delay: Double
+
+    func body(content: Content) -> some View {
+        content
+            .opacity(shown ? 1 : 0)
+            .offset(y: shown || reduceMotion ? 0 : 10)
+            .scaleEffect(shown || reduceMotion ? 1 : 0.988, anchor: .top)
+            .onAppear {
+                guard !shown else { return }
+                withAnimation((reduceMotion ? Motion.reduced : Motion.reveal).delay(reduceMotion ? 0 : delay)) {
+                    shown = true
+                }
+            }
     }
 }
 

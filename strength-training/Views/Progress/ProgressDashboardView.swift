@@ -38,17 +38,20 @@ private struct ProgressDashboardContent: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 rangePicker
+                    .reveal()
                 headline
                     .padding(.top, 18)
+                    .reveal(delay: 0.04)
                 VolumeAreaChart(data: viewModel.volumeChartData)
                     .padding(.top, 14)
+                    .reveal(delay: 0.08)
                 strengthScoreCard
                     .padding(.top, 8)
                 PRsThisMonthCard(prs: viewModel.prsThisMonth)
                     .padding(.top, 8)
-                SectionHeader("Muscle group volume")
+                SectionHeader("Muscle volume")
                 MuscleGroupVolumeChart(volumes: viewModel.muscleGroupVolumes)
-                SectionHeader("Training mode split")
+                SectionHeader("Training split")
                 ModeSplitChart(
                     data: viewModel.modeSplit,
                     period: $viewModel.modeSplitPeriod
@@ -57,9 +60,9 @@ private struct ProgressDashboardContent: View {
                 liftProgressionSection
             }
             .padding(.horizontal, 20)
-            .padding(.bottom, 24)
+            .padding(.bottom, 40)
         }
-        .background(Color.uplift.bgElev)
+        .appBackground()
         .scrollIndicators(.hidden)
     }
 
@@ -125,17 +128,20 @@ private struct ProgressDashboardContent: View {
                  unit: "\(weightUnit.label) e1RM")
             Spacer()
             let trend = viewModel.strengthScoreTrend
-            HStack(spacing: 3) {
-                Image(systemName: trend.systemImage)
-                    .font(.system(size: 11, weight: .bold))
-                Text("\(viewModel.strengthScoreDelta >= 0 ? "+" : "")\(weightUnit.wholeValue(fromLbs: viewModel.strengthScoreDelta))")
-                    .font(.uplift.mono(12, weight: .semibold))
+            let delta = weightUnit.wholeValue(fromLbs: viewModel.strengthScoreDelta)
+            if trend != .insufficientData, delta != 0 {
+                HStack(spacing: 3) {
+                    Image(systemName: trend.systemImage)
+                        .font(.system(size: 11, weight: .bold))
+                    Text("\(delta > 0 ? "+" : "")\(delta)")
+                        .font(.uplift.mono(12, weight: .semibold))
+                }
+                .foregroundStyle(trendColor(trend))
+                .padding(.horizontal, 8)
+                .padding(.vertical, 3)
+                .background(Capsule().fill(trendColor(trend).opacity(0.16)))
+                .accessibilityLabel("Change vs one month ago: \(delta) \(weightUnit.spokenName)")
             }
-            .foregroundStyle(trendColor(trend))
-            .padding(.horizontal, 8)
-            .padding(.vertical, 3)
-            .background(Capsule().fill(trendColor(trend).opacity(0.16)))
-            .accessibilityLabel("Change vs one month ago: \(weightUnit.wholeValue(fromLbs: viewModel.strengthScoreDelta)) \(weightUnit.spokenName)")
         }
         .padding(16)
         .background {
@@ -160,7 +166,7 @@ private struct ProgressDashboardContent: View {
         let grouped = muscles.map { muscle in (muscle, rows.filter { $0.exercise.muscleGroup == muscle }) }
         return VStack(alignment: .leading, spacing: 8) {
             if grouped.isEmpty {
-                Text("Log workouts to see lift progression")
+                Text("No lifts in this range")
                     .font(.uplift.text(13, weight: .medium))
                     .foregroundStyle(Color.uplift.fgDim)
                     .padding(.vertical, 8)
@@ -212,6 +218,7 @@ private struct LiftProgressRow: View {
                     }
                 }
                 .frame(height: 4)
+                .motion(Motion.smooth, value: progressFraction)
             }
             VStack(alignment: .trailing, spacing: 2) {
                 Text(weightUnit.format(fromLbs: lift.topWeight))
@@ -270,33 +277,10 @@ private struct VolumeAreaChart: View {
                     .foregroundStyle(Color.uplift.fgDim)
                     .frame(maxWidth: .infinity)
                     .frame(height: 140)
+            } else if data.count == 1, let point = data.first {
+                singlePoint(point)
             } else {
-                Chart(data) { point in
-                    AreaMark(x: .value("Date", point.date), y: .value("Volume", point.value))
-                        .foregroundStyle(
-                            LinearGradient(   // design-ok: chart area fill encodes the series
-                                colors: [Color.uplift.accent.opacity(0.4), Color.uplift.accent.opacity(0)],
-                                startPoint: .top, endPoint: .bottom
-                            )
-                        )
-                    LineMark(x: .value("Date", point.date), y: .value("Volume", point.value))
-                        .foregroundStyle(Color.uplift.accent)
-                        .lineStyle(StrokeStyle(lineWidth: 2.5, lineCap: .round))
-                    if point.id == data.last?.id {
-                        PointMark(x: .value("Date", point.date), y: .value("Volume", point.value))
-                            .foregroundStyle(Color.uplift.accent)
-                            .symbolSize(60)
-                    }
-                }
-                .chartYAxis(.hidden)
-                .chartXAxis {
-                    AxisMarks(values: .automatic(desiredCount: 4)) {
-                        AxisValueLabel()
-                            .font(.uplift.text(11, weight: .medium))
-                            .foregroundStyle(Color.uplift.fgDim)
-                    }
-                }
-                .frame(height: 140)
+                trendChart
             }
         }
         .padding(16)
@@ -304,5 +288,56 @@ private struct VolumeAreaChart: View {
             RoundedRectangle(cornerRadius: 18, style: .continuous)
                 .fill(.neuRaised)
         }
+    }
+
+    /// A single session can't draw a line, so show one deliberate marker
+    /// instead of a stray dot floating in an empty chart.
+    private func singlePoint(_ point: ChartDataPoint) -> some View {
+        Chart {
+            RuleMark(y: .value("Volume", point.value))
+                .foregroundStyle(Color.uplift.accent.opacity(0.22))
+                .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 4]))
+            PointMark(x: .value("Date", point.date), y: .value("Volume", point.value))
+                .foregroundStyle(Color.uplift.accent)
+                .symbolSize(90)
+                .annotation(position: .top, spacing: 6) {
+                    Text(point.date, format: .dateTime.month(.abbreviated).day())
+                        .font(.uplift.text(11, weight: .semibold))
+                        .foregroundStyle(Color.uplift.fgMuted)
+                }
+        }
+        .chartYScale(domain: 0...(max(point.value * 2, 1)))
+        .chartYAxis(.hidden)
+        .chartXAxis(.hidden)
+        .frame(height: 110)
+    }
+
+    private var trendChart: some View {
+        Chart(data) { point in
+            AreaMark(x: .value("Date", point.date), y: .value("Volume", point.value))
+                .foregroundStyle(
+                    LinearGradient(   // design-ok: chart area fill encodes the series
+                        colors: [Color.uplift.accent.opacity(0.4), Color.uplift.accent.opacity(0)],
+                        startPoint: .top, endPoint: .bottom
+                    )
+                )
+            LineMark(x: .value("Date", point.date), y: .value("Volume", point.value))
+                .foregroundStyle(Color.uplift.accent)
+                .lineStyle(StrokeStyle(lineWidth: 2.5, lineCap: .round))
+            if point.id == data.last?.id {
+                PointMark(x: .value("Date", point.date), y: .value("Volume", point.value))
+                    .foregroundStyle(Color.uplift.accent)
+                    .symbolSize(60)
+            }
+        }
+        .chartYAxis(.hidden)
+        .chartXAxis {
+            AxisMarks(values: .automatic(desiredCount: 4)) {
+                AxisValueLabel()
+                    .font(.uplift.text(11, weight: .medium))
+                    .foregroundStyle(Color.uplift.fgDim)
+            }
+        }
+        .frame(height: 140)
     }
 }

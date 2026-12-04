@@ -32,6 +32,7 @@ struct DayPickerCard: View {
                             .font(.uplift.text(13, weight: .medium))
                             .foregroundStyle(Color.uplift.fgMuted)
                             .lineLimit(1)
+                            .minimumScaleFactor(0.9)
                         if let inProgressCount {
                             Text("\(inProgressCount) in progress")
                                 .font(.uplift.text(12, weight: .semibold))
@@ -40,7 +41,7 @@ struct DayPickerCard: View {
                         }
                     }
                     Spacer(minLength: 8)
-                    CheckMark(isOn: isSelected)
+                    CheckMark(isOn: isSelected, tint: style.palette.ink)
                 }
                 .padding(.leading, 14)
                 .padding(.vertical, 14)
@@ -66,6 +67,7 @@ struct DayPickerCard: View {
         .overlay {
             shape.strokeBorder(style.palette.ink.opacity(isSelected ? 0.7 : 0), lineWidth: 1.5)
         }
+        .shadow(color: style.palette.ink.opacity(isSelected ? 0.16 : 0), radius: 16, y: 6)
         .motion(Motion.snappy, value: isSelected)
     }
 

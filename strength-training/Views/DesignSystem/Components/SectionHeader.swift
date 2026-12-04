@@ -17,15 +17,16 @@ struct SectionHeader<Trailing: View>: View {
 
     var body: some View {
         HStack(alignment: .firstTextBaseline) {
-            Text(title)
-                .font(.uplift.text(13, weight: .semibold))
-                .foregroundStyle(Color.uplift.fgMuted)
+            Text(title.uppercased())
+                .font(.uplift.text(11, weight: .semibold))
+                .kerning(0.8)
+                .foregroundStyle(Color.uplift.fgDim)
             Spacer()
             trailing
         }
         .padding(.horizontal, 4)
-        .padding(.top, 20)
-        .padding(.bottom, 10)
+        .padding(.top, 22)
+        .padding(.bottom, 8)
     }
 }
 

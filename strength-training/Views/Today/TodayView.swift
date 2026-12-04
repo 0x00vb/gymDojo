@@ -43,23 +43,30 @@ struct TodayView: View {
                 VStack(alignment: .leading, spacing: 0) {
                     header
                         .padding(.bottom, 20)
+                        .reveal()
                     dayPicker
+                        .reveal(delay: 0.05)
                     if !days.isEmpty {
                         startButton
                             .padding(.top, 16)
+                            .reveal(delay: 0.1)
                     }
                     if workoutVM.suspendedSession != nil {
                         cancelLink
+                            .reveal(delay: 0.12)
                     }
                     yesterdaySection
+                        .reveal(delay: 0.14)
                     thisWeekSection
+                        .reveal(delay: 0.18)
                 }
                 .padding(.horizontal, 20)
                 .padding(.bottom, 24)
             }
-            .background(Color.uplift.bgElev)
+            .appBackground()
             .scrollIndicators(.hidden)
-            .navigationBarHidden(true)
+            .safeAreaPadding(.top, 8)
+            .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(item: $workoutVM.summaryDetailSession) { session in
                 SessionDetailView(session: session)
             }
@@ -108,7 +115,7 @@ struct TodayView: View {
                 workoutVM.keepHealthKitWorkout()
             }
         } message: {
-            Text("This workout has been running for over 5 minutes. Would you also like to delete it from Apple Health?")
+            Text("This workout is saved in Apple Health. Delete it there too?")
         }
         .onChange(of: workoutVM.showHealthKitKeepPrompt) { _, newValue in
             if !newValue {
@@ -178,7 +185,11 @@ struct TodayView: View {
     private func detail(for day: WorkoutDay) -> String {
         let count = day.orderedExercises.count
         let exercises = count == 0 ? "No exercises yet" : "\(count) exercise\(count == 1 ? "" : "s")"
-        return [exercises, day.muscleSummary].filter { !$0.isEmpty }.joined(separator: " · ")
+        let muscles = day.muscleSummary.components(separatedBy: ", ").filter { !$0.isEmpty }
+        let muscleText = muscles.count > 2
+            ? muscles.prefix(2).joined(separator: ", ") + " +\(muscles.count - 2)"
+            : muscles.joined(separator: ", ")
+        return [exercises, muscleText].filter { !$0.isEmpty }.joined(separator: " · ")
     }
 
     private var newDayButton: some View {
@@ -238,6 +249,7 @@ struct TodayView: View {
             .padding(.vertical, 14)
             .background(Color.uplift.accent, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
             .foregroundStyle(Color.uplift.onAccent)
+            .shadow(color: Color.uplift.accent.opacity(selectedDay == nil ? 0 : 0.28), radius: 14, y: 6)
         }
         .buttonStyle(.neuPress)
         .disabled(selectedDay == nil)

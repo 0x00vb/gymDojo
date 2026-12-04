@@ -54,18 +54,24 @@ struct ExerciseLibraryView: View {
                                 LibraryRow(exercise: exercise)
                             }
                             .buttonStyle(.neuPress)
-                            .listRowBackground(Color.clear)
-                            .listRowSeparatorTint(Color.uplift.hairlineStrong)
-                            .listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: 0, trailing: 20))
+                            .listRowBackground(
+                                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                                    .fill(.neuRaised)
+                                    .padding(.vertical, 4)
+                                    .padding(.horizontal, 20)
+                            )
+                            .listRowSeparator(.hidden)
+                            .listRowInsets(EdgeInsets(top: 12, leading: 34, bottom: 12, trailing: 34))
                         }
                         .onDelete { indexSet in
                             deleting = indexSet.map { group.exercises[$0] }.first { $0.isCustom }
                         }
                     } header: {
-                        Text(group.muscle)
-                            .font(.uplift.text(13, weight: .semibold))
-                            .foregroundStyle(Color.uplift.fgMuted)
-                            .padding(.top, 10)
+                        Text(group.muscle.uppercased())
+                            .font(.uplift.text(11, weight: .semibold))
+                            .kerning(0.8)
+                            .foregroundStyle(Color.uplift.fgDim)
+                            .padding(.top, 4)
                     }
                 }
 
@@ -79,8 +85,9 @@ struct ExerciseLibraryView: View {
                 }
             }
             .listStyle(.plain)
+            .listSectionSpacing(18)
             .scrollContentBackground(.hidden)
-            .background(Color.uplift.bgElev)
+            .appBackground()
             .navigationTitle("Exercises")
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {

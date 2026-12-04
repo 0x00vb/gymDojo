@@ -22,8 +22,11 @@ struct FilterChip: View {
                     Capsule().fill(.neuRaised)
                         .overlay { Capsule().fill(isSelected ? Color.uplift.accent : .clear) }
                 }
+                .shadow(color: isSelected ? Color.uplift.accent.opacity(0.18) : .clear, radius: 7, y: 2)
+                .motion(Motion.snappy, value: isSelected)
         }
         .buttonStyle(.neuPress)
+        .sensoryFeedback(.selection, trigger: isSelected)
         .accessibilityAddTraits(isSelected ? [.isSelected] : [])
     }
 }

@@ -58,19 +58,15 @@ struct EffortRatingView: View {
             .padding(.horizontal, 20)
             .padding(.top, 8)
 
-            Text("Rate Your Effort")
+            Text("How hard did that feel?")
                 .font(.uplift.display(22, weight: .bold))
+                .kerning(-0.4)
                 .foregroundStyle(Color.uplift.fg)
-
-            Spacer()
 
             // Bars
             GeometryReader { geo in
-                let dotCount = CGFloat(sectionBreaks.count)
-                let dotSize: CGFloat = 4
-                let dotAreaWidth = dotCount * (dotSize + barSpacing * 2)
                 let totalBarSpacing = barSpacing * CGFloat(barCount - 1)
-                let barWidth = (geo.size.width - totalBarSpacing - dotAreaWidth) / CGFloat(barCount)
+                let barWidth = (geo.size.width - totalBarSpacing) / CGFloat(barCount)
 
                 HStack(alignment: .bottom, spacing: barSpacing) {
                     ForEach(1...barCount, id: \.self) { index in
@@ -87,12 +83,10 @@ struct EffortRatingView: View {
                                         .frame(width: 4, height: min(height * 0.4, 30))
                                 }
                             }
-
-                        if sectionBreaks.contains(index) {
-                            Circle()
-                                .fill(Color.uplift.fgDim)
-                                .frame(width: dotSize, height: dotSize)
-                        }
+                            .shadow(
+                                color: isSelected ? EffortScale.color(for: index).opacity(0.35) : .clear,
+                                radius: 10, y: 4
+                            )
                     }
                 }
                 .frame(maxHeight: .infinity, alignment: .bottom)
@@ -102,15 +96,15 @@ struct EffortRatingView: View {
                         .onChanged { value in
                             let index = barIndex(at: value.location.x, totalWidth: geo.size.width)
                             if index != selectedRating {
-                                selectedRating = index
-                                let generator = UISelectionFeedbackGenerator()
-                                generator.selectionChanged()
+                                withMotion(Motion.snappy) { selectedRating = index }
+                                HapticService.stepperTick()
                             }
                         }
                 )
             }
             .frame(height: maxBarHeight)
             .padding(.horizontal, 20)
+            .motion(Motion.snappy, value: selectedRating)
 
             // Label
             HStack {
@@ -120,8 +114,8 @@ struct EffortRatingView: View {
                         .font(.uplift.text(15, weight: .medium))
                         .foregroundStyle(Color.uplift.fg)
                 } else {
-                    Text("Rate your effort")
-                        .font(.body)
+                    Text("Slide to choose")
+                        .font(.uplift.text(14, weight: .medium))
                         .foregroundStyle(Color.uplift.fgMuted)
                 }
 
@@ -129,17 +123,13 @@ struct EffortRatingView: View {
             }
             .padding(.horizontal, 20)
 
-            Spacer()
-
-            Button("Skip") {
-                onSkip()
-            }
-            .font(.uplift.text(14, weight: .medium))
-            .foregroundStyle(Color.uplift.fgMuted)
-            .padding(.bottom, 12)
+            Spacer(minLength: 0)
         }
-        .background(Color.uplift.bgElev)
-        .presentationDetents([.medium])
+        .padding(.bottom, 20)
+        .background(Color.uplift.bgElev.opacity(0.88))
+        .presentationBackground(.thinMaterial)
+        .presentationDetents([.height(420)])
+        .presentationCornerRadius(28)
         .interactiveDismissDisabled()
     }
 
@@ -156,8 +146,4 @@ struct EffortRatingView: View {
         return min(max(index, 1), barCount)
     }
 
-    // MARK: - Styling
-
-    /// Section boundaries: after bar 3, 6, and 8
-    private let sectionBreaks: Set<Int> = [3, 6, 8]
 }

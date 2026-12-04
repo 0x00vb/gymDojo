@@ -144,7 +144,7 @@ struct DayEditorView: View {
                         .buttonStyle(.neuPress)
                         .disabled(hasUnfinishedWorkout)
                         if hasUnfinishedWorkout {
-                            Text("Finish or cancel this day's workout first.")
+                            Text("Finish or cancel the workout first.")
                                 .font(.uplift.text(13, weight: .medium))
                                 .foregroundStyle(Color.uplift.fgMuted)
                         }
@@ -157,8 +157,10 @@ struct DayEditorView: View {
             .environment(\.editMode, .constant(.active))
             .scrollDismissesKeyboard(.immediately)
         }
-        .background(Color.uplift.bgElev)
+        .background(Color.uplift.bgElev.opacity(0.90))
         .presentationDetents([.large])
+        .presentationBackground(.thinMaterial)
+        .presentationCornerRadius(28)
         .presentationDragIndicator(.visible)
         .sheet(isPresented: $showPicker) {
             ExercisePicker(

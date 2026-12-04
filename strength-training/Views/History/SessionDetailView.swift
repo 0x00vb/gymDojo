@@ -51,7 +51,7 @@ struct SessionDetailView: View {
             .padding(.horizontal, 20)
             .padding(.bottom, 24)
         }
-        .background(Color.uplift.bgElev)
+        .appBackground()
         .scrollIndicators(.hidden)
         .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
@@ -69,14 +69,9 @@ struct SessionDetailView: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 10) {
                 DayChip(style: session.style, size: .sm)
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(session.style.name)
-                        .font(.uplift.text(13, weight: .semibold))
-                        .foregroundStyle(session.style.palette.ink)
-                    Text(session.date.formatted(.dateTime.weekday(.wide).month(.wide).day().hour().minute()))
-                        .font(.uplift.text(12, weight: .medium))
-                        .foregroundStyle(Color.uplift.fgMuted)
-                }
+                Text(session.date.formatted(.dateTime.weekday(.wide).month(.wide).day().hour().minute()))
+                    .font(.uplift.text(12, weight: .medium))
+                    .foregroundStyle(Color.uplift.fgMuted)
             }
             Text(session.style.name)
                 .font(.uplift.display(30, weight: .bold))
@@ -166,12 +161,17 @@ struct SessionDetailView: View {
         .padding(.vertical, 4)
         .background {
             RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .fill(Color.uplift.ahGreen.opacity(0.08))
+                .fill(.ultraThinMaterial)
+                .overlay {
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        .fill(Color.uplift.ahGreen.opacity(0.08))
+                }
         }
         .overlay {
             RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .strokeBorder(Color.uplift.ahGreen.opacity(0.25), lineWidth: 0.5)
+                .strokeBorder(Color.uplift.ahGreen.opacity(0.25), lineWidth: 0.6)
         }
+        .shadow(color: Color.uplift.ahGreen.opacity(0.08), radius: 14, y: 5)
     }
 
     private func healthRow(icon: String, tint: Color, label: String, value: String) -> some View {

@@ -16,6 +16,7 @@ struct UpliftSegment: Identifiable, Equatable {
 struct UpliftSegmentedControl: View {
     let segments: [UpliftSegment]
     @Binding var selection: String
+    @Namespace private var thumb
 
     var body: some View {
         HStack(spacing: 4) {
@@ -43,15 +44,24 @@ struct UpliftSegmentedControl: View {
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 8)
                     .background {
-                        // Persistent + opacity (not conditional insertion) so both the
-                        // entering and leaving thumbs crossfade in the same transaction.
-                        RoundedRectangle(cornerRadius: 9, style: .continuous)
-                            .fill(.neuRaised)
-                            .overlay {
-                                RoundedRectangle(cornerRadius: 9, style: .continuous)
-                                    .fill(Color.uplift.surface3)
-                            }
-                            .opacity(isActive ? 1 : 0)
+                        if isActive {
+                            RoundedRectangle(cornerRadius: 9, style: .continuous)
+                                .fill(.neuRaised)
+                                .overlay {
+                                    RoundedRectangle(cornerRadius: 9, style: .continuous)
+                                        .fill(
+                                            LinearGradient(   // design-ok: thumb material, not a page gradient
+                                                colors: [Color.uplift.surface3.opacity(0.88), Color.uplift.surface3.opacity(0.58)],
+                                                startPoint: .top, endPoint: .bottom
+                                            )
+                                        )
+                                }
+                                .overlay {
+                                    RoundedRectangle(cornerRadius: 9, style: .continuous)
+                                        .strokeBorder(Color.uplift.glassEdge, lineWidth: 0.7)
+                                }
+                                .matchedGeometryEffect(id: "thumb", in: thumb)
+                        }
                     }
                     .contentShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
                 }
@@ -64,6 +74,7 @@ struct UpliftSegmentedControl: View {
             RoundedRectangle(cornerRadius: 12, style: .continuous)
                 .fill(.neuInset)
         }
+        .sensoryFeedback(.selection, trigger: selection)
     }
 }
 

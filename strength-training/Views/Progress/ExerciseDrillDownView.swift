@@ -65,7 +65,7 @@ private struct DrillDownContent: View {
             .padding(.horizontal, 20)
             .padding(.bottom, 24)
         }
-        .background(Color.uplift.bgElev)
+        .appBackground()
         .scrollIndicators(.hidden)
     }
 
@@ -172,9 +172,6 @@ private struct DrillDownContent: View {
                     .font(.uplift.text(13, weight: .semibold))
                     .foregroundStyle(Color.uplift.fg)
                 Spacer()
-                Text("per session in range")
-                    .font(.uplift.text(12, weight: .medium))
-                    .foregroundStyle(Color.uplift.fgMuted)
             }
             UpliftSegmentedControl(
                 segments: ExerciseDrillDownViewModel.TopSetMetric.allCases.map {

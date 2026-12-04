@@ -58,27 +58,38 @@ struct ExerciseListView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 0) {
                         Color.clear.frame(height: 56)
-                        LiveHealthKitCard(service: workoutVM.healthKitService)
-                            .padding(.horizontal, 20)
                         titleSection
+                            .reveal()
                         progressBar
+                            .reveal(delay: 0.04)
                         modeToggle
+                            .reveal(delay: 0.08)
                         exerciseListSection
+                            .reveal(delay: 0.12)
                         addExerciseRow
+                            .reveal(delay: 0.16)
                     }
                     .padding(.bottom, 110)   // pill bar clearance
                 }
-                .background(Color.uplift.bgElev)
+                .appBackground()
                 .scrollIndicators(.hidden)
+                .safeAreaPadding(.top, 8)
 
                 GlassHeader {
                     CircleButton(icon: "chevron.down", accessibilityLabel: "Minimize workout") {
                         workoutVM.suspendSession()
                     }
                     Spacer()
-                    Text(style.name)
-                        .font(.uplift.text(15, weight: .semibold))
-                        .foregroundStyle(Color.uplift.fg)
+                    if let session {
+                        TimelineView(.periodic(from: .now, by: 1)) { context in
+                            Text(WorkoutFormat.elapsed(context.date.timeIntervalSince(session.date)))
+                                .font(.uplift.mono(13, weight: .semibold))
+                                .foregroundStyle(Color.uplift.fgMuted)
+                                .contentTransition(.numericText())
+                                .accessibilityLabel("Elapsed workout time")
+                                .accessibilityValue(WorkoutFormat.elapsed(context.date.timeIntervalSince(session.date)))
+                        }
+                    }
                     Spacer()
                     overflowMenu
                 }
@@ -86,7 +97,7 @@ struct ExerciseListView: View {
             .safeAreaInset(edge: .bottom) {
                 finishBar
             }
-            .navigationBarHidden(true)
+            .toolbar(.hidden, for: .navigationBar)
             .confirmationDialog(
                 "Finish Workout?",
                 isPresented: $showFinishConfirmation,
@@ -119,7 +130,7 @@ struct ExerciseListView: View {
             (
                 Text("\(completedCount) of \(flatExercises.count)")
                     .font(.uplift.mono(13, weight: .semibold))
-                + Text(" exercises complete")
+                + Text(" complete")
                     .font(.uplift.text(13, weight: .medium))
             )
             .foregroundStyle(Color.uplift.fgMuted)
@@ -143,6 +154,7 @@ struct ExerciseListView: View {
         .frame(height: 6)
         .padding(.horizontal, 20)
         .padding(.bottom, 14)
+        .motion(Motion.smooth, value: fraction)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(completedCount) of \(flatExercises.count) exercises complete")
     }

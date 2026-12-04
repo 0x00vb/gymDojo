@@ -25,6 +25,7 @@ struct FocusSetsCard: View {
             } else {
                 ForEach(Array(sets.enumerated()), id: \.element.id) { index, set in
                     row(set)
+                        .transition(.settle)
                     if index < sets.count - 1 {
                         Rectangle()
                             .fill(Color.uplift.hairline)
@@ -39,6 +40,7 @@ struct FocusSetsCard: View {
             RoundedRectangle(cornerRadius: 14, style: .continuous)
                 .fill(.neuRaised)
         }
+        .motion(Motion.smooth, value: sets.count)
     }
 
     private var header: some View {
@@ -64,6 +66,7 @@ struct FocusSetsCard: View {
                     Image(systemName: "checkmark")
                         .font(.system(size: 11, weight: .bold))
                         .foregroundStyle(Color.uplift.up)
+                        .symbolEffect(.bounce, value: set.setNumber)
                 }
                 .frame(width: 22, height: 22)
                 .accessibilityHidden(true)

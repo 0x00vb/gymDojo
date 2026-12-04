@@ -21,20 +21,30 @@ struct NeuSurface: ShapeStyle {
     let depth: Depth
 
     func resolve(in environment: EnvironmentValues) -> some ShapeStyle {
-        let base = Color.uplift.surface1
         let highlight = Color.uplift.neuHighlight
         let shade = Color.uplift.neuShade
+        let raised = LinearGradient(
+            colors: [Color.uplift.neuRaisedTop, Color.uplift.neuRaisedBottom],
+            startPoint: .topLeading,
+            endPoint: .bottomTrailing
+        )
+        let inset = LinearGradient(
+            colors: [Color.uplift.neuInsetTop, Color.uplift.neuInsetBottom],
+            startPoint: .topLeading,
+            endPoint: .bottomTrailing
+        )
         if depth == .inset || environment.neuPressed {
             return AnyShapeStyle(
-                base
-                    .shadow(.inner(color: shade, radius: 4, x: 3, y: 3))
-                    .shadow(.inner(color: highlight, radius: 4, x: -3, y: -3))
+                inset
+                    .shadow(.inner(color: shade, radius: 5, x: 3, y: 3))
+                    .shadow(.inner(color: highlight, radius: 5, x: -3, y: -3))
             )
         }
         return AnyShapeStyle(
-            base
-                .shadow(.drop(color: shade, radius: 9, x: 5, y: 5))
+            raised
+                .shadow(.drop(color: shade, radius: 11, x: 6, y: 7))
                 .shadow(.drop(color: highlight, radius: 9, x: -5, y: -5))
+                .shadow(.inner(color: highlight.opacity(0.5), radius: 0.7, x: 0, y: 0.8))
         )
     }
 }
@@ -61,4 +71,60 @@ struct NeuPressStyle: ButtonStyle {
 
 extension ButtonStyle where Self == NeuPressStyle {
     static var neuPress: NeuPressStyle { NeuPressStyle() }
+}
+
+/// A sheet of frosted chrome: material, a tint, a 1px edge, and one soft
+/// ambient shadow. Use it for floating panels that sit above content —
+/// never for cards that are part of the page.
+struct GlassPanel: ViewModifier {
+    var cornerRadius: CGFloat = 22
+
+    func body(content: Content) -> some View {
+        let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+        content
+            .background {
+                shape
+                    .fill(.ultraThinMaterial)
+                    .overlay { shape.fill(Color.uplift.glassTint) }
+            }
+            .overlay { shape.strokeBorder(Color.uplift.glassEdge, lineWidth: 0.7) }
+            .shadow(color: Color.uplift.neuShade.opacity(0.38), radius: 20, x: 0, y: 9)
+    }
+}
+
+extension View {
+    func glassPanel(cornerRadius: CGFloat = 22) -> some View {
+        modifier(GlassPanel(cornerRadius: cornerRadius))
+    }
+}
+
+/// The page behind every screen: the base surface plus a single, very soft
+/// light source from the top-left and a breath of accent in the top-right.
+/// It is what keeps the neumorphic cards from floating on flat grey.
+struct AppBackground: View {
+    var body: some View {
+        ZStack {
+            Color.uplift.bgElev
+            LinearGradient(
+                colors: [Color.white.opacity(0.045), .clear],
+                startPoint: .topLeading,
+                endPoint: .center
+            )
+            RadialGradient(
+                colors: [Color.uplift.accent.opacity(0.055), .clear],
+                center: .topTrailing,
+                startRadius: 0,
+                endRadius: 420
+            )
+        }
+        .ignoresSafeArea()
+    }
+}
+
+extension View {
+    /// Replace `.background(Color.uplift.bgElev)` on screen roots so the
+    /// ambient light source is consistent everywhere.
+    func appBackground() -> some View {
+        background(AppBackground())
+    }
 }

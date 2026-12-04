@@ -49,30 +49,32 @@ struct FocusView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     Color.clear.frame(height: 56)   // glass-header clearance
-                    LiveHealthKitCard(service: workoutVM.healthKitService)
-                        .padding(.horizontal, 20)
                     titleSection
+                        .reveal()
                     PrevSessionsStrip(entries: historyEntries)
                         .padding(.bottom, 14)
+                        .reveal(delay: 0.06)
                     FocusSetsCard(sets: loggedSets) { set in
                         withMotion(Motion.smooth) {
                             workoutVM.deleteSet(set, from: exercise)
                         }
                     }
                     .padding(.horizontal, 20)
+                    .reveal(delay: 0.1)
                 }
                 .padding(.bottom, 16)
             }
-            .background(Color.uplift.bgElev)
+            .appBackground()
             .scrollIndicators(.hidden)
+            .safeAreaPadding(.top, 8)
 
             GlassHeader {
                 CircleButton(icon: "chevron.left", accessibilityLabel: "Back to exercise list") {
                     dismiss()
                 }
                 Spacer()
-                Text("Lift \(liftIndex) · \(totalLifts)")
-                    .font(.uplift.text(13, weight: .semibold))
+                Text("\(liftIndex) / \(totalLifts)")
+                    .font(.uplift.mono(13, weight: .semibold))
                     .foregroundStyle(Color.uplift.fgMuted)
                 Spacer()
                 overflowMenu
@@ -95,7 +97,7 @@ struct FocusView: View {
                 }
             }
         }
-        .navigationBarHidden(true)
+        .toolbar(.hidden, for: .navigationBar)
         .fullScreenCover(item: $workoutVM.pendingCelebration) { context in
             PRCelebrationView(context: context) {
                 workoutVM.pendingCelebration = nil

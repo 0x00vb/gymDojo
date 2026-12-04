@@ -40,11 +40,13 @@ struct ContentView: View {
                         SettingsView(healthKitService: healthKitService, cloudKitSyncService: cloudKitSyncService)
                     }
                 }
+                .tabBarMinimizeBehavior(.onScrollDown)
+                .sensoryFeedback(.selection, trigger: selectedTab)
             } else {
                 // Mirrors the UILaunchScreen (LaunchBackground + LaunchGlyph) so the
                 // handoff from the system launch screen is seamless.
                 ZStack {
-                    Color.uplift.bgElev.ignoresSafeArea()
+                    AppBackground()
                     Image("LaunchGlyph")
                 }
             }

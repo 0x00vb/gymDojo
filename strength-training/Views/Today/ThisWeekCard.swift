@@ -68,11 +68,8 @@ struct ThisWeekCard: View {
             } else if !cell.isToday {
                 shape.strokeBorder(Color.uplift.fgFaint, style: StrokeStyle(lineWidth: 1, dash: [3, 3]))
             }
-            if cell.isToday {
-                shape.strokeBorder(Color.uplift.accent, lineWidth: 1.5)
-                if cell.trained == nil {
-                    Circle().fill(Color.uplift.accent).frame(width: 4, height: 4)
-                }
+            if cell.isToday, cell.trained == nil {
+                Circle().fill(Color.uplift.accent).frame(width: 4, height: 4)
             }
         }
     }

@@ -41,6 +41,12 @@ struct GlassHeader<Content: View>: View {
                         )
                     }
                     .ignoresSafeArea(edges: .top)
+                    .overlay(alignment: .top) {
+                        Rectangle()
+                            .fill(Color.uplift.glassEdge)
+                            .frame(height: 0.5)
+                            .ignoresSafeArea(edges: .top)
+                    }
             }
     }
 }

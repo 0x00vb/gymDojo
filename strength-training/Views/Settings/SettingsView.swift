@@ -63,7 +63,7 @@ struct SettingsView: View {
                 } header: {
                     sectionHeader("Health")
                 } footer: {
-                    sectionFooter("When connected, workouts are saved to Apple Health for Activity Ring credit and fitness tracking.")
+                    sectionFooter("Saves workouts to Apple Health.")
                 }
                 .listRowBackground(Color.uplift.surface2)
 
@@ -80,7 +80,7 @@ struct SettingsView: View {
                 } header: {
                     sectionHeader("Units")
                 } footer: {
-                    sectionFooter("Choose kilograms or pounds. Workout history is converted automatically.")
+                    sectionFooter("Used for every weight in the app.")
                 }
                 .listRowBackground(Color.uplift.surface2)
 
@@ -97,7 +97,7 @@ struct SettingsView: View {
                 } header: {
                     sectionHeader("Progressive Overload")
                 } footer: {
-                    sectionFooter("Moderate recommends a weight increase after 2 consistent sessions. Conservative requires 3.")
+                    sectionFooter("How many consistent sessions before suggesting more weight.")
                 }
                 .listRowBackground(Color.uplift.surface2)
 
@@ -118,14 +118,14 @@ struct SettingsView: View {
                             .foregroundStyle(Color.uplift.customBadge)
                     }
                 } header: {
-                    sectionHeader("Data Management")
+                    sectionHeader("Data")
                 } footer: {
-                    sectionFooter("Export a complete backup of your data as a JSON file for safekeeping or to transfer to another device. Restoring replaces all current data.")
+                    sectionFooter("Backups include workouts, days, and settings.")
                 }
                 .listRowBackground(Color.uplift.surface2)
             }
             .scrollContentBackground(.hidden)
-            .background(Color.uplift.bgElev)
+            .appBackground()
             .navigationTitle("Settings")
             .fileImporter(
                 isPresented: $isImporting,
@@ -148,7 +148,7 @@ struct SettingsView: View {
                     pendingRestoreData = nil
                 }
             } message: {
-                Text("This will permanently replace all current workout data. This cannot be undone.")
+                Text("This replaces all current data and can't be undone.")
             }
             .alert("Error", isPresented: $showError) {
                 Button("OK", role: .cancel) {}
@@ -201,7 +201,7 @@ struct SettingsView: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Label("iCloud Not Signed In", systemImage: "icloud.slash")
                         .foregroundStyle(Color.uplift.customBadge)
-                    Text("Sign in to iCloud in Settings to sync your workout data across devices.")
+                    Text("Sign in to iCloud to sync across devices.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -225,7 +225,7 @@ struct SettingsView: View {
         } header: {
             sectionHeader("iCloud Sync")
         } footer: {
-            sectionFooter("Your workout data automatically syncs to iCloud and is available across all your devices. Data persists even if you uninstall the app.")
+            sectionFooter("Keeps your data in sync across devices.")
         }
         .listRowBackground(Color.uplift.surface2)
     }
@@ -233,9 +233,10 @@ struct SettingsView: View {
     // MARK: - Section text styling
 
     private func sectionHeader(_ text: String) -> some View {
-        Text(text)
-            .font(.uplift.text(13, weight: .semibold))
-            .foregroundStyle(Color.uplift.fgMuted)
+        Text(text.uppercased())
+            .font(.uplift.text(11, weight: .semibold))
+            .kerning(0.8)
+            .foregroundStyle(Color.uplift.fgDim)
     }
 
     private func sectionFooter(_ text: String) -> some View {

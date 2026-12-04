@@ -36,8 +36,18 @@ extension Color {
         static let hairlineStrong = Color(light: Color(hex: 0x0B1220, opacity: 0.12), dark: Color(hex: 0xFFFFFF, opacity: 0.10))
 
         // Neumorphic light source sits top-left: highlight up-left, shade down-right.
+        // The paired endpoints give every raised/inset surface a barely-there
+        // direction change so the depth reads as material, not a flat fill.
         static let neuHighlight = Color(light: Color(hex: 0xFFFFFF, opacity: 0.85), dark: Color(hex: 0xFFFFFF, opacity: 0.055))
         static let neuShade = Color(light: Color(hex: 0x98A5B8, opacity: 0.55), dark: Color(hex: 0x000000, opacity: 0.55))
+        static let neuRaisedTop = Color(light: Color(hex: 0xEDF0F5), dark: Color(hex: 0x22262E))
+        static let neuRaisedBottom = Color(light: Color(hex: 0xDFE3EA), dark: Color(hex: 0x181B21))
+        static let neuInsetTop = Color(light: Color(hex: 0xDCE1E9), dark: Color(hex: 0x15181D))
+        static let neuInsetBottom = Color(light: Color(hex: 0xEAEEF3), dark: Color(hex: 0x22262D))
+
+        // Glass chrome: material sits under a tint and a 1px edge highlight.
+        static let glassEdge = Color(light: Color(hex: 0xFFFFFF, opacity: 0.72), dark: Color(hex: 0xFFFFFF, opacity: 0.13))
+        static let glassTint = Color(light: Color(hex: 0xFFFFFF, opacity: 0.10), dark: Color(hex: 0xFFFFFF, opacity: 0.025))
 
         // Foreground
         static let fg = Color(light: Color(hex: 0x141821), dark: Color(hex: 0xF2F4F8))

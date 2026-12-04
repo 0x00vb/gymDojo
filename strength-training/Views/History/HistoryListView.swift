@@ -92,16 +92,17 @@ private struct HistoryContent: View {
                             }
                         }
                     } header: {
-                        Text(monthLabel)
-                            .font(.uplift.text(13, weight: .semibold))
-                            .foregroundStyle(Color.uplift.fgMuted)
+                        Text(monthLabel.uppercased())
+                            .font(.uplift.text(11, weight: .semibold))
+                            .kerning(0.8)
+                            .foregroundStyle(Color.uplift.fgDim)
                     }
                 }
             }
         }
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
-        .background(Color.uplift.bgElev)
+        .appBackground()
     }
 
     // MARK: - Summary strip (current calendar month, unfiltered)

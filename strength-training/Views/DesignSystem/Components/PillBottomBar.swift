@@ -13,9 +13,12 @@ struct PillBottomBar<Content: View>: View {
     @ViewBuilder let content: Content
 
     var body: some View {
+        let shape = RoundedRectangle(cornerRadius: 28, style: .continuous)
         HStack(spacing: 8) { content }
             .padding(8)
-            .glassEffect(.regular, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+            .glassEffect(.regular, in: shape)
+            .overlay { shape.strokeBorder(Color.uplift.glassEdge, lineWidth: 0.7) }
+            .shadow(color: Color.uplift.neuShade.opacity(0.4), radius: 18, x: 0, y: 8)
             .padding(.horizontal, 12)
     }
 }

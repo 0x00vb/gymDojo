@@ -67,10 +67,12 @@ struct ExercisePicker: View {
             }
             .scrollDismissesKeyboard(.immediately)
         }
-        .background(Color.uplift.bgElev)
+        .background(Color.uplift.bgElev.opacity(0.90))
         .safeAreaInset(edge: .bottom) { addBar }
         .sensoryFeedback(.selection, trigger: selectedIDs)
-        .presentationDetents([.large])
+        .presentationDetents([.fraction(0.82), .large])
+        .presentationBackground(.thinMaterial)
+        .presentationCornerRadius(28)
         .presentationDragIndicator(.visible)
         .sheet(isPresented: $showNewExercise) {
             AddExerciseView(onSaved: { created in
@@ -171,20 +173,22 @@ struct ExercisePicker: View {
 /// Selection mark: an empty well that fills with the accent and a check.
 struct CheckMark: View {
     let isOn: Bool
+    var tint: Color = .uplift.accent
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         ZStack {
             Circle().fill(.neuInset)
             Circle()
-                .fill(Color.uplift.accent)
+                .fill(tint)
                 .scaleEffect(isOn || reduceMotion ? 1 : 0.4)
                 .opacity(isOn ? 1 : 0)
             Image(systemName: "checkmark")
                 .font(.system(size: 11, weight: .bold))
                 .foregroundStyle(Color.uplift.onAccent)
-                .scaleEffect(isOn || reduceMotion ? 1 : 0.6)
+                .scaleEffect(isOn || reduceMotion ? 1 : 0.8)
                 .opacity(isOn ? 1 : 0)
+                .symbolEffect(.bounce, value: isOn)
         }
         .frame(width: 24, height: 24)
         .motion(Motion.snappy, value: isOn)

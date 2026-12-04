@@ -23,7 +23,7 @@ struct ModeSplitChart: View {
             )
 
             if data.isEmpty {
-                Text("Complete workouts to see training mode split")
+                Text("No training data yet")
                     .font(.uplift.text(13, weight: .medium))
                     .foregroundStyle(Color.uplift.fgDim)
                     .frame(maxWidth: .infinity)

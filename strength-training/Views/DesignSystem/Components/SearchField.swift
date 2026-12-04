@@ -9,6 +9,7 @@ import SwiftUI
 struct SearchField: View {
     let placeholder: String
     @Binding var text: String
+    @FocusState private var isFocused: Bool
 
     var body: some View {
         HStack(spacing: 8) {
@@ -19,6 +20,7 @@ struct SearchField: View {
             TextField(placeholder, text: $text)
                 .font(.uplift.text(14, weight: .medium))
                 .foregroundStyle(Color.uplift.fg)
+                .focused($isFocused)
                 .autocorrectionDisabled()
                 .textInputAutocapitalization(.never)
                 .submitLabel(.search)
@@ -42,6 +44,11 @@ struct SearchField: View {
             RoundedRectangle(cornerRadius: 12, style: .continuous)
                 .fill(.neuInset)
         }
+        .overlay {
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .strokeBorder(Color.uplift.accent.opacity(isFocused ? 0.55 : 0), lineWidth: 1)
+        }
+        .motion(Motion.snappy, value: isFocused)
     }
 }
 

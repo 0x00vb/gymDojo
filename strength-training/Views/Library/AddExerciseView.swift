@@ -109,9 +109,11 @@ struct AddExerciseView: View {
             }
             .scrollDismissesKeyboard(.interactively)
         }
-        .background(Color.uplift.bgElev)
+        .background(Color.uplift.bgElev.opacity(0.88))
         .sensoryFeedback(.selection, trigger: dayIDs)
-        .presentationDetents([.large])
+        .presentationDetents([showsDays ? .height(540) : .height(380), .large])
+        .presentationBackground(.thinMaterial)
+        .presentationCornerRadius(28)
         .presentationDragIndicator(.visible)
         .onAppear {
             if let editing {
@@ -120,7 +122,6 @@ struct AddExerciseView: View {
                 dayIDs = Set(editing.days.map(\.id))
             } else {
                 dayIDs = preselectedDayIDs
-                nameFocused = true
             }
         }
     }

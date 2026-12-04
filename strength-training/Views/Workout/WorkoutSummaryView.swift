@@ -31,20 +31,22 @@ struct WorkoutSummaryView: View {
                     .font(.system(size: 20))
                     .foregroundStyle(Color.uplift.up)
                     .accessibilityHidden(true)
-                Text("Workout complete")
+                Text("Saved to History")
                     .font(.uplift.text(13, weight: .semibold))
                     .foregroundStyle(Color.uplift.up)
             }
             .padding(.top, 24)
+            .reveal()
 
-            Text("Strong session.")
-                .font(.uplift.display(32, weight: .bold))
-                .kerning(-0.7)
+            Text(session.style.name)
+                .font(.uplift.display(34, weight: .bold))
+                .kerning(-0.8)
                 .foregroundStyle(Color.uplift.fg)
-                .padding(.top, 12)
+                .padding(.top, 10)
+                .reveal(delay: 0.04)
 
             HStack(spacing: 8) {
-                Text("\(session.style.name) · \(session.date.formatted(.dateTime.weekday(.wide).month(.wide).day()))")
+                Text(session.date.formatted(.dateTime.weekday(.wide).month(.wide).day()))
                     .font(.uplift.text(14, weight: .medium))
                     .foregroundStyle(Color.uplift.fgMuted)
                 if let rating = session.effortRating {
@@ -57,6 +59,7 @@ struct WorkoutSummaryView: View {
                 }
             }
             .padding(.top, 6)
+            .reveal(delay: 0.08)
 
             LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 20) {
                 BigStat(label: "Duration", value: durationText, unit: durationText == "—" ? nil : "min")
@@ -70,12 +73,13 @@ struct WorkoutSummaryView: View {
                     .fill(.neuRaised)
             }
             .padding(.top, 22)
+            .reveal(delay: 0.12)
 
             Spacer()
         }
         .padding(.horizontal, 20)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background(Color.uplift.bgElev.ignoresSafeArea())
+        .background(AppBackground())
         .safeAreaInset(edge: .bottom) {
             actionBar
         }

@@ -162,10 +162,7 @@ struct PRCelebrationView: View {
             .background(Capsule().fill(Color.uplift.up.opacity(0.16)))
         }
         .padding(16)
-        .background {
-            RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .fill(.neuRaised)
-        }
+        .glassPanel(cornerRadius: 18)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(
             "Previous best \(weightUnit.format(fromLbs: context.previousWeight)) \(weightUnit.spokenName) for \(context.previousReps) reps, \(context.previousDateLabel). Up \(deltaPillText)."

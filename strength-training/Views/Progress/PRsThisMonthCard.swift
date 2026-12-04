@@ -19,13 +19,11 @@ struct PRsThisMonthCard: View {
                 Text("\(prs.count)")
                     .font(.uplift.mono(15, weight: .semibold))
                     .foregroundStyle(prs.isEmpty ? Color.uplift.fgDim : Color.uplift.pr)
+                    .contentTransition(.numericText())
+                    .motion(Motion.snappy, value: prs.count)
             }
 
-            if prs.isEmpty {
-                Text("No new personal records this month. Keep training!")
-                    .font(.uplift.text(13, weight: .medium))
-                    .foregroundStyle(Color.uplift.fgDim)
-            } else {
+            if !prs.isEmpty {
                 ForEach(prs.prefix(5)) { pr in
                     HStack(spacing: 8) {
                         Image(systemName: pr.type.systemImage)
