@@ -22,7 +22,7 @@ struct UpliftSegmentedControl: View {
             ForEach(segments) { segment in
                 let isActive = segment.id == selection
                 Button {
-                    withAnimation(.easeInOut(duration: 0.15)) { selection = segment.id }
+                    withMotion(Motion.snappy) { selection = segment.id }
                 } label: {
                     HStack(spacing: 6) {
                         if let icon = segment.icon {

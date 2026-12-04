@@ -92,9 +92,7 @@ private struct HistoryContent: View {
                         }
                     } header: {
                         Text(monthLabel)
-                            .textCase(.uppercase)
                             .font(.uplift.text(13, weight: .semibold))
-                            .tracking(0.4)
                             .foregroundStyle(Color.uplift.fgMuted)
                     }
                 }

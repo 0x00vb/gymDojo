@@ -31,9 +31,7 @@ struct WorkoutSummaryView: View {
                     .foregroundStyle(Color.uplift.up)
                     .accessibilityHidden(true)
                 Text("Workout complete")
-                    .textCase(.uppercase)
                     .font(.uplift.text(13, weight: .semibold))
-                    .tracking(0.4)
                     .foregroundStyle(Color.uplift.up)
             }
             .padding(.top, 24)

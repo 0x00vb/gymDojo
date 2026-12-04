@@ -12,9 +12,7 @@ struct PRsThisMonthCard: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .firstTextBaseline) {
                 Text("PRs this month")
-                    .textCase(.uppercase)
-                    .font(.uplift.text(11, weight: .semibold))
-                    .tracking(0.4)
+                    .font(.uplift.text(13, weight: .semibold))
                     .foregroundStyle(Color.uplift.fgMuted)
                 Spacer()
                 Text("\(prs.count)")

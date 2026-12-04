@@ -78,9 +78,7 @@ private struct ProgressDashboardContent: View {
     private var headline: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text("Total volume")
-                .textCase(.uppercase)
-                .font(.uplift.text(11, weight: .semibold))
-                .tracking(0.4)
+                .font(.uplift.text(13, weight: .semibold))
                 .foregroundStyle(Color.uplift.fgMuted)
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Num(TodayStats.formatVolume(viewModel.totalVolume), size: 42)

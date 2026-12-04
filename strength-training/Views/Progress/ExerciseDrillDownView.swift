@@ -113,9 +113,7 @@ private struct DrillDownContent: View {
                 .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Personal best")
-                        .textCase(.uppercase)
-                        .font(.uplift.text(11, weight: .semibold))
-                        .tracking(0.3)
+                        .font(.uplift.text(13, weight: .semibold))
                         .foregroundStyle(Color.uplift.fgMuted)
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
                         PairText.pair(weight: best.weight, reps: best.reps, font: .uplift.display(22, weight: .semibold))
@@ -127,9 +125,7 @@ private struct DrillDownContent: View {
                 Spacer()
                 VStack(alignment: .trailing, spacing: 2) {
                     Text("1RM est.")
-                        .textCase(.uppercase)
-                        .font(.uplift.text(11, weight: .semibold))
-                        .tracking(0.3)
+                        .font(.uplift.text(13, weight: .semibold))
                         .foregroundStyle(Color.uplift.fgMuted)
                     Num("\(Int((viewModel.allTimeE1RM ?? 0).rounded()))", size: 18, weight: .semibold)
                 }

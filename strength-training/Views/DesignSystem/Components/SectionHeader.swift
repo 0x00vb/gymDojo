@@ -18,9 +18,7 @@ struct SectionHeader<Trailing: View>: View {
     var body: some View {
         HStack(alignment: .firstTextBaseline) {
             Text(title)
-                .textCase(.uppercase)
                 .font(.uplift.text(13, weight: .semibold))
-                .tracking(0.4)
                 .foregroundStyle(Color.uplift.fgMuted)
             Spacer()
             trailing

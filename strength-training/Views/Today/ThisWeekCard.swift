@@ -36,8 +36,7 @@ struct ThisWeekCard: View {
                 ForEach(Array(cells.enumerated()), id: \.offset) { _, cell in
                     VStack(spacing: 4) {
                         Text(cell.letter)
-                            .font(.uplift.text(10, weight: .semibold))
-                            .tracking(0.4)
+                            .font(.uplift.text(13, weight: .semibold))
                             .foregroundStyle(cell.isToday ? Color.uplift.accent : Color.uplift.fgDim)
                         cellBody(cell)
                             .frame(maxWidth: .infinity)
@@ -64,7 +63,7 @@ struct ThisWeekCard: View {
                 shape.fill(trained.palette.ink)
                 Image(systemName: "checkmark")
                     .font(.system(size: 11, weight: .bold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(.white)   // design-ok: check on a solid day-ink fill
             } else if !cell.isToday {
                 shape.strokeBorder(Color.uplift.fgFaint, style: StrokeStyle(lineWidth: 1, dash: [3, 3]))
             }

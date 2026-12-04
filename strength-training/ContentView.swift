@@ -22,16 +22,16 @@ struct ContentView: View {
                     Tab("Workout", systemImage: "dumbbell", value: "workout") {
                         WorkoutTabView(viewModel: vm)
                     }
-                    Tab("History", systemImage: "clock", value: "history") {
+                    Tab("History", systemImage: "calendar", value: "history") {
                         HistoryListView()
                     }
                     Tab("Progress", systemImage: "chart.line.uptrend.xyaxis", value: "progress") {
                         ProgressDashboardView()
                     }
-                    Tab("Exercises", systemImage: "list.bullet", value: "exercises") {
+                    Tab("Exercises", systemImage: "books.vertical", value: "exercises") {
                         ExerciseLibraryView()
                     }
-                    Tab("Settings", systemImage: "gear", value: "settings") {
+                    Tab("Settings", systemImage: "gearshape", value: "settings") {
                         SettingsView(healthKitService: healthKitService, cloudKitSyncService: cloudKitSyncService)
                     }
                 }

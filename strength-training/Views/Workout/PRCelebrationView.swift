@@ -19,7 +19,7 @@ struct PRCelebrationView: View {
         ZStack {
             // Amber radial backdrop over the elevated background
             Color.uplift.bgElev.ignoresSafeArea()
-            RadialGradient(
+            RadialGradient(   // design-ok: PR celebration glow, the one earned moment
                 colors: [Color.uplift.prGlow.opacity(0.42), .clear],
                 center: UnitPoint(x: 0.5, y: 0.3),
                 startRadius: 0, endRadius: 360
@@ -45,7 +45,7 @@ struct PRCelebrationView: View {
                     // trophy halo
                     Circle()
                         .fill(
-                            RadialGradient(
+                            RadialGradient(   // design-ok: trophy halo in the PR celebration
                                 colors: [Color.uplift.prGlow.opacity(0.5), .clear],
                                 center: .center, startRadius: 0, endRadius: 60
                             )
@@ -65,9 +65,7 @@ struct PRCelebrationView: View {
                 .accessibilityHidden(true)
 
                 Text("Personal record")
-                    .textCase(.uppercase)
                     .font(.uplift.text(12, weight: .semibold))
-                    .tracking(1.2)
                     .foregroundStyle(Color.uplift.pr)
                     .padding(.top, 8)
 
@@ -121,7 +119,7 @@ struct PRCelebrationView: View {
         )
         .onAppear {
             HapticService.workoutCompleted()
-            withAnimation(.spring(duration: 0.6)) { appeared = true }
+            withMotion(Motion.celebrate) { appeared = true }
         }
     }
 
@@ -141,9 +139,7 @@ struct PRCelebrationView: View {
         HStack {
             VStack(alignment: .leading, spacing: 4) {
                 Text("Previous best")
-                    .textCase(.uppercase)
-                    .font(.uplift.text(11, weight: .semibold))
-                    .tracking(0.4)
+                    .font(.uplift.text(13, weight: .semibold))
                     .foregroundStyle(Color.uplift.fgMuted)
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                     PairText.pair(weight: context.previousWeight, reps: context.previousReps, font: .uplift.display(22, weight: .semibold))

@@ -52,9 +52,7 @@ private struct StatLayout: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(label)
-                .textCase(.uppercase)
-                .font(.uplift.text(11, weight: .semibold))
-                .tracking(0.3)
+                .font(.uplift.text(13, weight: .semibold))
                 .foregroundStyle(Color.uplift.fgMuted)
             HStack(alignment: .firstTextBaseline, spacing: 3) {
                 Num(value, size: valueSize, weight: valueWeight, color: tone)

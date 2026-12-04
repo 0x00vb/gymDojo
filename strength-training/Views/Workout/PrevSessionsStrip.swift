@@ -44,9 +44,7 @@ struct PrevSessionsStrip: View {
     private func card(_ entry: PrevSessionsStripData.Entry) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(entry.dateLabel)
-                .textCase(.uppercase)
-                .font(.uplift.text(10, weight: .bold))
-                .tracking(0.4)
+                .font(.uplift.text(13, weight: .semibold))
                 .foregroundStyle(Color.uplift.fgDim)
             VStack(alignment: .leading, spacing: 3) {
                 ForEach(Array(entry.runs.enumerated()), id: \.offset) { _, run in

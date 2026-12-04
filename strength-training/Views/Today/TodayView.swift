@@ -226,8 +226,6 @@ struct TodayView: View {
             }
         } label: {
             HStack(spacing: 8) {
-                Image(systemName: isResume ? "arrow.right" : "bolt.fill")
-                    .font(.system(size: 16, weight: .semibold))
                 Text(isResume ? "Resume" : selectedDayIsEmpty
                      ? "Add exercises to \(selectedDay?.name ?? "this day")"
                      : "Start \(selectedDay?.name ?? "workout")")

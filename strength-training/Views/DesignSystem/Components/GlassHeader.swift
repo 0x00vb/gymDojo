@@ -65,8 +65,7 @@ struct GlassHeader<Content: View>: View {
             CircleButton(icon: "chevron.down", accessibilityLabel: "Minimize") {}
             Spacer()
             Text("LEG DAY")
-                .font(.uplift.text(11, weight: .semibold))
-                .tracking(0.4)
+                .font(.uplift.text(13, weight: .semibold))
                 .foregroundStyle(Color.uplift.fgMuted)
             Spacer()
             CircleButton(icon: "ellipsis", accessibilityLabel: "More") {}

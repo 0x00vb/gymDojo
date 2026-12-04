@@ -5,7 +5,8 @@
 
 import SwiftUI
 
-/// Day badge: the day's monogram in its ink, on its wash.
+/// Day badge: a small weight plate in the day's ink. Identity comes from
+/// color plus the name beside it, so two days starting with P never collide.
 struct DayChip: View {
     enum Size {
         case sm, md, lg
@@ -17,30 +18,25 @@ struct DayChip: View {
             case .lg: 56
             }
         }
-
-        var fontSize: CGFloat {
-            switch self {
-            case .sm: 14
-            case .md: 17
-            case .lg: 22
-            }
-        }
     }
 
     let style: DayStyle
     var size: Size = .md
 
     var body: some View {
-        Text(style.monogram)
-            .font(.uplift.display(size.fontSize, weight: .bold))
-            .kerning(-0.3)
-            .foregroundStyle(style.palette.ink)
-            .frame(width: size.px, height: size.px)
-            .background {
-                RoundedRectangle(cornerRadius: size.px * 0.32, style: .continuous)
-                    .fill(style.palette.wash)
-            }
-            .accessibilityHidden(true)
+        let plate = size.px * 0.5
+        ZStack {
+            RoundedRectangle(cornerRadius: size.px * 0.32, style: .continuous)
+                .fill(style.palette.wash)
+            Circle()
+                .strokeBorder(style.palette.ink, lineWidth: plate * 0.3)
+                .frame(width: plate, height: plate)
+            Circle()
+                .fill(style.palette.ink.opacity(0.35))
+                .frame(width: plate * 0.18, height: plate * 0.18)
+        }
+        .frame(width: size.px, height: size.px)
+        .accessibilityHidden(true)
     }
 }
 

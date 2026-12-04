@@ -59,9 +59,8 @@ struct HealthKitCard: View {
                     .kerning(-0.4)
                     .foregroundStyle(Color.uplift.fg)
                 if let unit {
-                    Text(unit.uppercased())
-                        .font(.uplift.text(9, weight: .semibold))
-                        .tracking(0.2)
+                    Text(unit)
+                        .font(.uplift.text(13, weight: .semibold))
                         .foregroundStyle(Color.uplift.fgMuted)
                 }
             }

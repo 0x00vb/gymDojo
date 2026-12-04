@@ -32,8 +32,10 @@ struct ExerciseListRow: View {
                     .kerning(-0.2)
                     .foregroundStyle(Color.uplift.fg)
                     .strikethrough(isCompleted, color: Color.uplift.fgDim)
-                subtitleText
-                    .font(.uplift.mono(12, weight: .medium))
+                if targetWeight != nil || targetReps != nil {
+                    subtitleText
+                        .font(.uplift.mono(12, weight: .medium))
+                }
             }
             Spacer(minLength: 8)
             if isActive {
@@ -60,9 +62,6 @@ struct ExerciseListRow: View {
     }
 
     private var subtitleText: Text {
-        guard targetWeight != nil || targetReps != nil else {
-            return Text("—").foregroundColor(.uplift.fgMuted)
-        }
         let setsPrefix: Text = lastSets.map { Text("\($0) sets · ").foregroundColor(.uplift.fgMuted) } ?? Text("")
         if let targetWeight, let targetReps {
             return setsPrefix + PairText.pair(weight: targetWeight, reps: targetReps, font: .uplift.mono(12, weight: .medium))

@@ -54,7 +54,7 @@ struct FocusView: View {
                     PrevSessionsStrip(entries: historyEntries)
                         .padding(.bottom, 14)
                     FocusSetsCard(sets: loggedSets) { set in
-                        withAnimation(.easeInOut(duration: 0.2)) {
+                        withMotion(Motion.smooth) {
                             workoutVM.deleteSet(set, from: exercise)
                         }
                     }
@@ -71,9 +71,7 @@ struct FocusView: View {
                 }
                 Spacer()
                 Text("Lift \(liftIndex) · \(totalLifts)")
-                    .textCase(.uppercase)
-                    .font(.uplift.text(11, weight: .semibold))
-                    .tracking(0.4)
+                    .font(.uplift.text(13, weight: .semibold))
                     .foregroundStyle(Color.uplift.fgMuted)
                 Spacer()
                 overflowMenu
@@ -169,15 +167,13 @@ struct FocusView: View {
                 label: "Weight", unit: "lb",
                 value: $vm.weight, step: 5, range: 0...1000,
                 targetDelta: focusVM.weightDelta,
-                onUserEdit: { focusVM.userEdited() },
-                icon: "scalemass.fill", iconTint: .uplift.weightTint
+                onUserEdit: { focusVM.userEdited() }
             )
             UpliftStepper(
                 label: "Reps",
                 value: $vm.reps, step: 1, range: 1...100,
                 targetDelta: focusVM.repsDelta,
-                onUserEdit: { focusVM.userEdited() },
-                icon: "repeat", iconTint: .uplift.fgMuted
+                onUserEdit: { focusVM.userEdited() }
             )
         }
         .padding(.horizontal, 12)
@@ -206,8 +202,6 @@ struct FocusView: View {
                 logSet(focusVM)
             } label: {
                 HStack(spacing: 6) {
-                    Image(systemName: "checkmark")
-                        .font(.system(size: 16, weight: .semibold))
                     Text("Log set")
                         .font(.uplift.text(15, weight: .semibold))
                 }

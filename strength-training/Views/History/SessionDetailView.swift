@@ -70,9 +70,7 @@ struct SessionDetailView: View {
                 DayChip(style: session.style, size: .sm)
                 VStack(alignment: .leading, spacing: 1) {
                     Text(session.style.name)
-                        .textCase(.uppercase)
-                        .font(.uplift.text(11, weight: .semibold))
-                        .tracking(0.4)
+                        .font(.uplift.text(13, weight: .semibold))
                         .foregroundStyle(session.style.palette.ink)
                     Text(session.date.formatted(.dateTime.weekday(.wide).month(.wide).day().hour().minute()))
                         .font(.uplift.text(12, weight: .medium))

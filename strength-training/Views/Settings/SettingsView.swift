@@ -212,9 +212,7 @@ struct SettingsView: View {
 
     private func sectionHeader(_ text: String) -> some View {
         Text(text)
-            .textCase(.uppercase)
-            .font(.uplift.text(11, weight: .bold))
-            .tracking(0.6)
+            .font(.uplift.text(13, weight: .semibold))
             .foregroundStyle(Color.uplift.fgMuted)
     }
 

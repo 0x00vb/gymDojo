@@ -54,7 +54,7 @@ struct PillBottomBar<Content: View>: View {
             Button {} label: {
                 HStack(spacing: 6) {
                     Image(systemName: "checkmark").font(.system(size: 16, weight: .semibold))
-                    Text("Finish Workout").font(.uplift.text(15, weight: .semibold))
+                    Text("Finish workout").font(.uplift.text(15, weight: .semibold))
                 }
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 14)

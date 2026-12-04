@@ -150,8 +150,8 @@ struct ExerciseListView: View {
     private var modeToggle: some View {
         UpliftSegmentedControl(
             segments: [
-                UpliftSegment(id: TrainingMode.highWeightLowReps.rawValue, label: "Strength", icon: "bolt.fill"),
-                UpliftSegment(id: TrainingMode.lowWeightHighReps.rawValue, label: "Endurance", icon: "flame.fill"),
+                UpliftSegment(id: TrainingMode.highWeightLowReps.rawValue, label: "Strength"),
+                UpliftSegment(id: TrainingMode.lowWeightHighReps.rawValue, label: "Endurance"),
             ],
             selection: Binding(
                 get: { workoutVM.selectedMode.rawValue },
@@ -230,9 +230,7 @@ struct ExerciseListView: View {
                 showFinishConfirmation = true
             } label: {
                 HStack(spacing: 6) {
-                    Image(systemName: "checkmark")
-                        .font(.system(size: 16, weight: .semibold))
-                    Text("Finish Workout")
+                    Text("Finish workout")
                         .font(.uplift.text(15, weight: .semibold))
                 }
                 .frame(maxWidth: .infinity)

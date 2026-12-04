@@ -27,8 +27,6 @@ struct UpliftStepper: View {
     let range: ClosedRange<Double>
     var targetDelta: String? = nil     // "+5 lb" / "+1" — non-nil = target dress
     var onUserEdit: (() -> Void)? = nil
-    var icon: String? = nil            // corner glyph, e.g. "scalemass.fill"
-    var iconTint: Color = .uplift.fgMuted
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -69,16 +67,7 @@ struct UpliftStepper: View {
             RoundedRectangle(cornerRadius: 18, style: .continuous)
                 .strokeBorder(isTarget ? Color.uplift.accent.opacity(0.55) : .clear, lineWidth: 1)
         }
-        .overlay(alignment: .topLeading) {
-            if let icon {
-                Image(systemName: icon)
-                    .font(.system(size: 11, weight: .semibold))
-                    .foregroundStyle(iconTint)
-                    .padding(8)
-                    .accessibilityHidden(true)
-            }
-        }
-        .animation(.easeInOut(duration: 0.2), value: isTarget)
+        .motion(Motion.snappy, value: isTarget)
         .onDisappear { stopHold() }
     }
 
@@ -90,19 +79,16 @@ struct UpliftStepper: View {
                     .foregroundStyle(Color.uplift.up)
             }
             Text(fullLabel)
-                .font(.uplift.text(11, weight: .semibold))
-                .tracking(0.4)
+                .font(.uplift.text(13, weight: .semibold))
                 .foregroundStyle(isTarget ? Color.uplift.accent : Color.uplift.fgMuted)
         }
         .lineLimit(1)
         .minimumScaleFactor(0.8)
-        // Keep the (longer) target label clear of the corner icon
-        .padding(.horizontal, icon == nil ? 0 : 28)
+        .accessibilityLabel(isTarget ? "Target \(fullLabel)" : fullLabel)
     }
 
     private var fullLabel: String {
-        let base = unit.map { "\(label) (\($0))" } ?? label
-        return (isTarget ? "Target \(base)" : base).uppercased()
+        unit.map { "\(label) (\($0))" } ?? label
     }
 
     @ViewBuilder
@@ -113,8 +99,7 @@ struct UpliftStepper: View {
                 .foregroundStyle(Color.uplift.up)
         } else {
             Text("± \(StepperLogic.format(step))")
-                .font(.uplift.text(10, weight: .medium))
-                .tracking(0.3)
+                .font(.uplift.text(13, weight: .medium))
                 .foregroundStyle(Color.uplift.fgDim)
         }
     }
@@ -180,28 +165,22 @@ struct UpliftStepper: View {
     @Previewable @State var reps: Double = 5
 
     VStack(spacing: 20) {
-        // Neutral pair (interactive), with corner icons
+        // Neutral pair (interactive)
         HStack(spacing: 10) {
-            UpliftStepper(label: "Weight", unit: "lb", value: $weight, step: 5, range: 0...1000,
-                          icon: "scalemass.fill", iconTint: .uplift.weightTint)
-            UpliftStepper(label: "Reps", value: $reps, step: 1, range: 1...100,
-                          icon: "repeat", iconTint: .uplift.fgMuted)
+            UpliftStepper(label: "Weight", unit: "lb", value: $weight, step: 5, range: 0...1000)
+            UpliftStepper(label: "Reps", value: $reps, step: 1, range: 1...100)
         }
-        // Weight-bump target dress (icons on, like FocusView)
+        // Weight-bump target dress
         HStack(spacing: 10) {
             UpliftStepper(label: "Weight", unit: "lb", value: .constant(230), step: 5,
-                          range: 0...1000, targetDelta: "+5 lb",
-                          icon: "scalemass.fill", iconTint: .uplift.weightTint)
-            UpliftStepper(label: "Reps", value: .constant(5), step: 1, range: 1...100,
-                          icon: "repeat", iconTint: .uplift.fgMuted)
+                          range: 0...1000, targetDelta: "+5 lb")
+            UpliftStepper(label: "Reps", value: .constant(5), step: 1, range: 1...100)
         }
         // Rep-bump target dress + a 3-digit value (scale-to-fit)
         HStack(spacing: 10) {
-            UpliftStepper(label: "Weight", unit: "lb", value: .constant(142.5), step: 2.5, range: 0...1000,
-                          icon: "scalemass.fill", iconTint: .uplift.weightTint)
+            UpliftStepper(label: "Weight", unit: "lb", value: .constant(142.5), step: 2.5, range: 0...1000)
             UpliftStepper(label: "Reps", value: .constant(11), step: 1, range: 1...100,
-                          targetDelta: "+1",
-                          icon: "repeat", iconTint: .uplift.fgMuted)
+                          targetDelta: "+1")
         }
     }
     .padding(20)

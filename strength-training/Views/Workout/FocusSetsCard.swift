@@ -47,8 +47,7 @@ struct FocusSetsCard: View {
             Text("WEIGHT").frame(width: 64, alignment: .trailing)
             Text("REPS").frame(width: 48, alignment: .trailing)
         }
-        .font(.uplift.text(11, weight: .bold))
-        .tracking(0.4)
+        .font(.uplift.text(13, weight: .semibold))
         .foregroundStyle(Color.uplift.fgMuted)
         .padding(.bottom, 8)
         .overlay(alignment: .bottom) {
@@ -129,7 +128,7 @@ private struct SwipeToDeleteModifier: ViewModifier {
                         offsetX = min(0, max(-revealWidth, base + value.translation.width))
                     }
                     .onEnded { value in
-                        withAnimation(.easeOut(duration: 0.2)) {
+                        withMotion(Motion.snappy) {
                             if !isRevealed, value.translation.width < -revealWidth / 2 {
                                 isRevealed = true
                                 offsetX = -revealWidth
@@ -143,7 +142,7 @@ private struct SwipeToDeleteModifier: ViewModifier {
             )
             .onTapGesture {
                 if isRevealed {
-                    withAnimation(.easeOut(duration: 0.2)) { close() }
+                    withMotion(Motion.snappy) { close() }
                 }
             }
             .accessibilityAction(named: "Delete") { onDelete() }
