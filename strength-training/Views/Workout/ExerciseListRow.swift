@@ -48,7 +48,7 @@ struct ExerciseListRow: View {
         .opacity(isCompleted ? 0.6 : 1)
         .background {
             RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .fill(isActive ? Color.uplift.surface3 : Color.uplift.surface1)
+                .fill(.neuRaised)
         }
         .overlay {
             RoundedRectangle(cornerRadius: 16, style: .continuous)

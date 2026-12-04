@@ -70,7 +70,7 @@ struct AddExercisePicker: View {
                 .padding(.vertical, 12)
                 .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.neuPress)
 
             ScrollView {
                 VStack(spacing: 0) {
@@ -101,7 +101,7 @@ struct AddExercisePicker: View {
                             .padding(.vertical, 10)
                             .contentShape(Rectangle())
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.neuPress)
                         if index < candidates.count - 1 {
                             Rectangle()
                                 .fill(Color.uplift.hairline)

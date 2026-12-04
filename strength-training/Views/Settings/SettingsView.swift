@@ -62,7 +62,7 @@ struct SettingsView: View {
                 } footer: {
                     sectionFooter("When connected, workouts are saved to Apple Health for Activity Ring credit and fitness tracking.")
                 }
-                .listRowBackground(Color.uplift.surface1)
+                .listRowBackground(Color.uplift.surface2)
 
                 Section {
                     UpliftSegmentedControl(
@@ -79,7 +79,7 @@ struct SettingsView: View {
                 } footer: {
                     sectionFooter("Moderate recommends a weight increase after 2 consistent sessions. Conservative requires 3.")
                 }
-                .listRowBackground(Color.uplift.surface1)
+                .listRowBackground(Color.uplift.surface2)
 
                 iCloudSyncSection
 
@@ -100,7 +100,7 @@ struct SettingsView: View {
                 } footer: {
                     sectionFooter("Export a complete backup of your data as a JSON file for safekeeping or to transfer to another device. Restoring replaces all current data.")
                 }
-                .listRowBackground(Color.uplift.surface1)
+                .listRowBackground(Color.uplift.surface2)
             }
             .scrollContentBackground(.hidden)
             .background(Color.uplift.bgElev)
@@ -205,7 +205,7 @@ struct SettingsView: View {
         } footer: {
             sectionFooter("Your workout data automatically syncs to iCloud and is available across all your devices. Data persists even if you uninstall the app.")
         }
-        .listRowBackground(Color.uplift.surface1)
+        .listRowBackground(Color.uplift.surface2)
     }
 
     // MARK: - Section text styling

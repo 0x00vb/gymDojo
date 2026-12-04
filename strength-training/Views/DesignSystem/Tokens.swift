@@ -2,8 +2,7 @@
 //  Tokens.swift
 //  strength-training
 //
-//  UpLift v2 "Refined Native" color palette.
-//  Source of truth: uplift-redesign/project/v2/tokens2.jsx
+//  UpLift v3 "Soft Glass" palette: light and dark pairs.
 //
 
 import SwiftUI
@@ -20,58 +19,67 @@ extension Color {
         )
     }
 
-    enum uplift {
-        // Surfaces
-        static let bg = Color(hex: 0x000000)
-        static let bgElev = Color(hex: 0x0E1014)        // page background under cards
-        static let surface1 = Color(hex: 0x161A20)      // card
-        static let surface2 = Color(hex: 0x1F242C)      // nested / stepper buttons
-        static let surface3 = Color(hex: 0x2A3038)      // pressed / active / segmented thumb
-        static let pillBg = Color(hex: 0x1C1E24, opacity: 0.85)   // floating pill bars
-        static let hairline = Color(hex: 0xFFFFFF, opacity: 0.06)
-        static let hairlineStrong = Color(hex: 0xFFFFFF, opacity: 0.10)
+    /// A token that resolves per appearance, so every screen follows the system setting.
+    init(light: Color, dark: Color) {
+        self.init(uiColor: UIColor { $0.userInterfaceStyle == .dark ? UIColor(dark) : UIColor(light) })
+    }
 
-        // Foreground (cool whites)
-        static let fg = Color(hex: 0xFFFFFF)
-        static let fgMuted = Color(hex: 0xEBEBF5, opacity: 0.62)
-        static let fgDim = Color(hex: 0xEBEBF5, opacity: 0.38)
-        static let fgFaint = Color(hex: 0xEBEBF5, opacity: 0.14)
+    enum uplift {
+        // Surfaces. Neumorphism needs cards the same color as the page;
+        // depth comes from NeuSurface shadows, not from a lighter fill.
+        static let bg = Color(light: Color(hex: 0xE4E8EE), dark: Color(hex: 0x1B1E24))
+        static let bgElev = bg
+        static let surface1 = bg
+        static let surface2 = Color(light: Color(hex: 0xEEF1F5), dark: Color(hex: 0x23272E))   // nested rows
+        static let surface3 = Color(light: Color(hex: 0xF4F6F9), dark: Color(hex: 0x2B3038))   // segmented thumb
+        static let hairline = Color(light: Color(hex: 0x0B1220, opacity: 0.07), dark: Color(hex: 0xFFFFFF, opacity: 0.06))
+        static let hairlineStrong = Color(light: Color(hex: 0x0B1220, opacity: 0.12), dark: Color(hex: 0xFFFFFF, opacity: 0.10))
+
+        // Neumorphic light source sits top-left: highlight up-left, shade down-right.
+        static let neuHighlight = Color(light: Color(hex: 0xFFFFFF, opacity: 0.85), dark: Color(hex: 0xFFFFFF, opacity: 0.055))
+        static let neuShade = Color(light: Color(hex: 0x98A5B8, opacity: 0.55), dark: Color(hex: 0x000000, opacity: 0.55))
+
+        // Foreground
+        static let fg = Color(light: Color(hex: 0x141821), dark: Color(hex: 0xF2F4F8))
+        static let fgMuted = Color(light: Color(hex: 0x141821, opacity: 0.66), dark: Color(hex: 0xEBEBF5, opacity: 0.64))
+        static let fgDim = Color(light: Color(hex: 0x141821, opacity: 0.52), dark: Color(hex: 0xEBEBF5, opacity: 0.40))
+        static let fgFaint = Color(light: Color(hex: 0x141821, opacity: 0.16), dark: Color(hex: 0xEBEBF5, opacity: 0.14))
 
         // Primary (ice)
-        static let accent = Color(hex: 0x5AB8F5)
-        static let accentSoft = Color(hex: 0x5AB8F5, opacity: 0.16)
-        static let accentDeep = Color(hex: 0x3D9DDB)
-        static let onAccent = Color(hex: 0x001220)      // content on accent fills
+        static let accent = Color(light: Color(hex: 0x1668A8), dark: Color(hex: 0x5AB8F5))
+        static let accentSoft = Color(light: Color(hex: 0x1668A8, opacity: 0.12), dark: Color(hex: 0x5AB8F5, opacity: 0.16))
+        static let accentDeep = Color(light: Color(hex: 0x0F5488), dark: Color(hex: 0x3D9DDB))
+        static let onAccent = Color(light: Color(hex: 0xFFFFFF), dark: Color(hex: 0x001220))
 
         // Metric identity (weight × reps pairs, app-wide)
-        static let weightTint = Color(hex: 0x5AB8F5)   // = accent ice
-        static let repsTint = Color(hex: 0xFFFFFF)     // = fg
+        static let weightTint = accent
+        static let repsTint = fg
 
-        // Day types (vivid)
-        static let armsInk = Color(hex: 0xFF4D88)
-        static let armsWash = Color(hex: 0xFF4D88, opacity: 0.14)
-        static let legsInk = Color(hex: 0x3F9CFF)
-        static let legsWash = Color(hex: 0x3F9CFF, opacity: 0.14)
-        static let fullInk = Color(hex: 0xB569FF)
-        static let fullWash = Color(hex: 0xB569FF, opacity: 0.14)
+        // Day types
+        static let armsInk = Color(light: Color(hex: 0xB81F57), dark: Color(hex: 0xFF4D88))
+        static let armsWash = Color(light: Color(hex: 0xB81F57, opacity: 0.12), dark: Color(hex: 0xFF4D88, opacity: 0.14))
+        static let legsInk = Color(light: Color(hex: 0x1A5FC8), dark: Color(hex: 0x3F9CFF))
+        static let legsWash = Color(light: Color(hex: 0x1A5FC8, opacity: 0.12), dark: Color(hex: 0x3F9CFF, opacity: 0.14))
+        static let fullInk = Color(light: Color(hex: 0x7A2FC8), dark: Color(hex: 0xB569FF))
+        static let fullWash = Color(light: Color(hex: 0x7A2FC8, opacity: 0.12), dark: Color(hex: 0xB569FF, opacity: 0.14))
 
         // Training mode
-        static let strength = Color(hex: 0xFFFFFF)
-        static let endurance = Color(hex: 0xFF8B47)
+        static let strength = fg
+        static let endurance = Color(light: Color(hex: 0xA6470C), dark: Color(hex: 0xFF8B47))
 
         // Semantic
-        static let up = Color(hex: 0x34D399)
-        static let down = Color(hex: 0xFB7185)
-        static let flat = Color(hex: 0xEBEBF5, opacity: 0.5)
-        static let pr = Color(hex: 0xFFB547)            // amber — trophies, PR badges
+        static let up = Color(light: Color(hex: 0x0A6E4C), dark: Color(hex: 0x34D399))
+        static let down = Color(light: Color(hex: 0xC42847), dark: Color(hex: 0xFB7185))
+        static let flat = Color(light: Color(hex: 0x141821, opacity: 0.5), dark: Color(hex: 0xEBEBF5, opacity: 0.5))
+        static let pr = Color(light: Color(hex: 0x8A5100), dark: Color(hex: 0xFFB547))   // trophies, PR badges
 
         // Apple Health (HK-sourced UI only)
-        static let ahGreen = Color(hex: 0x30D158)
-        static let ahRed = Color(hex: 0xFF375F)
-        static let kcalFlame = Color(hex: 0xFF9F0A)
+        static let ahGreen = Color(light: Color(hex: 0x1E8E3E), dark: Color(hex: 0x30D158))
+        static let ahRed = Color(light: Color(hex: 0xD70F3C), dark: Color(hex: 0xFF375F))
+        static let kcalFlame = Color(light: Color(hex: 0xC46A00), dark: Color(hex: 0xFF9F0A))
 
         // Misc
-        static let customBadge = Color(hex: 0xFF9F0A)   // library CUSTOM tag
+        static let customBadge = kcalFlame   // library CUSTOM tag
     }
 }
 

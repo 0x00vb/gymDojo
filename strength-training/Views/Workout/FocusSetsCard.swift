@@ -36,7 +36,7 @@ struct FocusSetsCard: View {
         .padding(.vertical, 10)
         .background {
             RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .fill(Color.uplift.surface1)
+                .fill(.neuRaised)
         }
     }
 
@@ -115,7 +115,7 @@ private struct SwipeToDeleteModifier: ViewModifier {
                             .frame(width: revealWidth, height: 44)
                             .contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.neuPress)
                     .opacity(min(1, Double(offsetX / -revealWidth)))
                     .accessibilityLabel("Delete set")
                 }

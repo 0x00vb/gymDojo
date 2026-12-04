@@ -77,7 +77,7 @@ private struct HistoryContent: View {
                             }
                             .listRowBackground(
                                 RoundedRectangle(cornerRadius: 16, style: .continuous)
-                                    .fill(Color.uplift.surface1)
+                                    .fill(.neuRaised)
                                     .padding(.vertical, 4)
                                     .padding(.horizontal, 20)
                             )
@@ -122,7 +122,7 @@ private struct HistoryContent: View {
         .padding(16)
         .background {
             RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .fill(Color.uplift.surface1)
+                .fill(.neuRaised)
         }
     }
 

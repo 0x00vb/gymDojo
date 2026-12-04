@@ -71,7 +71,7 @@ struct E1RMTrendChart: View {
         .padding(16)
         .background {
             RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .fill(Color.uplift.surface1)
+                .fill(.neuRaised)
         }
     }
 }

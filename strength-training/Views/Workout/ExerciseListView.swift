@@ -225,7 +225,7 @@ struct ExerciseListView: View {
                             state: rowState(for: exercise, number: index + 1)
                         )
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.neuPress)
                 }
             }
         }
@@ -255,7 +255,7 @@ struct ExerciseListView: View {
             }
             .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.neuPress)
         .padding(.horizontal, 20)
         .padding(.top, 8)
     }
@@ -276,7 +276,7 @@ struct ExerciseListView: View {
                 .background(Color.uplift.accent, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
                 .foregroundStyle(Color.uplift.onAccent)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.neuPress)
         }
         .padding(.bottom, 12)
     }
@@ -293,7 +293,7 @@ struct ExerciseListView: View {
             }
         } label: {
             ZStack {
-                Circle().fill(Color.uplift.surface1)
+                Circle().fill(.neuRaised)
                 Image(systemName: "ellipsis")
                     .font(.system(size: 16, weight: .semibold))
                     .foregroundStyle(Color.uplift.fg)

@@ -45,7 +45,6 @@ struct ContentView: View {
             }
         }
         .tint(Color.uplift.accent)
-        .preferredColorScheme(.dark)
         .onAppear {
             SeedData.migrateExerciseNames(context: modelContext)
             SeedData.deduplicateExercises(context: modelContext)

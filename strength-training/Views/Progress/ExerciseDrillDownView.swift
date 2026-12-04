@@ -102,7 +102,7 @@ private struct DrillDownContent: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background {
             RoundedRectangle(cornerRadius: 20, style: .continuous)
-                .fill(Color.uplift.surface1)
+                .fill(.neuRaised)
         }
         .padding(.top, 8)
     }
@@ -152,7 +152,7 @@ private struct DrillDownContent: View {
             .padding(16)
             .background {
                 RoundedRectangle(cornerRadius: 18, style: .continuous)
-                    .fill(Color.uplift.surface1)
+                    .fill(.neuRaised)
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("Personal best \(StepperLogic.format(best.weight)) pounds for \(best.reps) reps, estimated 1 rep max \(Int((viewModel.allTimeE1RM ?? 0).rounded())) pounds")
@@ -229,7 +229,7 @@ private struct DrillDownContent: View {
         .padding(16)
         .background {
             RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .fill(Color.uplift.surface1)
+                .fill(.neuRaised)
         }
     }
 
@@ -267,7 +267,7 @@ private struct DrillDownContent: View {
                 .padding(13)
                 .background {
                     RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        .fill(Color.uplift.surface1)
+                        .fill(.neuRaised)
                 }
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel("\(PrevSessionsStripData.relativeLabel(for: session.date)), \(session.sets) sets, top set \(StepperLogic.format(session.topWeight)) pounds for \(session.topReps) reps\(session.isPR ? ", personal record" : "")")

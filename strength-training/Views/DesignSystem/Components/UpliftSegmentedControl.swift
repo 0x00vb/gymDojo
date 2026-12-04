@@ -12,7 +12,7 @@ struct UpliftSegment: Identifiable, Equatable {
     var ink: Color? = nil      // optional active tint (dot + label), e.g. day-type ink
 }
 
-/// Surface1 track + surface3 active thumb segmented control.
+/// Inset track + raised active thumb segmented control.
 struct UpliftSegmentedControl: View {
     let segments: [UpliftSegment]
     @Binding var selection: String
@@ -46,19 +46,19 @@ struct UpliftSegmentedControl: View {
                         // Persistent + opacity (not conditional insertion) so both the
                         // entering and leaving thumbs crossfade in the same transaction.
                         RoundedRectangle(cornerRadius: 9, style: .continuous)
-                            .fill(Color.uplift.surface3)
+                            .fill(.neuRaised)
                             .opacity(isActive ? 1 : 0)
                     }
                     .contentShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.neuPress)
                 .accessibilityAddTraits(isActive ? [.isSelected] : [])
             }
         }
         .padding(4)
         .background {
             RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .fill(Color.uplift.surface1)
+                .fill(.neuInset)
         }
     }
 }

@@ -5,7 +5,7 @@
 
 import SwiftUI
 
-/// Floating bottom action bar: blurred dark pill, hairline border, drop shadow.
+/// Floating bottom action bar on Liquid Glass, so content stays visible as it scrolls under.
 /// Place via .safeAreaInset(edge: .bottom) or at the bottom of a ZStack.
 /// Children lay out in an HStack(spacing: 8); primary buttons should use
 /// 22pt-radius accent fills, secondary buttons transparent backgrounds.
@@ -15,19 +15,7 @@ struct PillBottomBar<Content: View>: View {
     var body: some View {
         HStack(spacing: 8) { content }
             .padding(8)
-            .background {
-                RoundedRectangle(cornerRadius: 28, style: .continuous)
-                    .fill(Color.uplift.pillBg)
-                    .background(
-                        .ultraThinMaterial,
-                        in: RoundedRectangle(cornerRadius: 28, style: .continuous)
-                    )
-            }
-            .overlay {
-                RoundedRectangle(cornerRadius: 28, style: .continuous)
-                    .strokeBorder(Color.uplift.hairlineStrong, lineWidth: 0.5)
-            }
-            .shadow(color: .black.opacity(0.5), radius: 15, y: 8)
+            .glassEffect(.regular, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
             .padding(.horizontal, 12)
     }
 }
@@ -58,7 +46,7 @@ struct PillBottomBar<Content: View>: View {
                 .background(Color.uplift.accent, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
                 .foregroundStyle(Color.uplift.onAccent)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.neuPress)
         }
 
         // Single full-width primary (Exercise List pattern)
@@ -73,7 +61,7 @@ struct PillBottomBar<Content: View>: View {
                 .background(Color.uplift.accent, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
                 .foregroundStyle(Color.uplift.onAccent)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.neuPress)
         }
         .padding(.top, 12)
     }

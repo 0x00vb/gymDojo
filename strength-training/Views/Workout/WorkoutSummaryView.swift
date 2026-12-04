@@ -68,7 +68,7 @@ struct WorkoutSummaryView: View {
             .padding(18)
             .background {
                 RoundedRectangle(cornerRadius: 20, style: .continuous)
-                    .fill(Color.uplift.surface1)
+                    .fill(.neuRaised)
             }
             .padding(.top, 22)
 
@@ -99,7 +99,7 @@ struct WorkoutSummaryView: View {
                     .foregroundStyle(Color.uplift.fg)
                     .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.neuPress)
 
             Button {
                 workoutVM.dismissSummaryToDetail()
@@ -111,7 +111,7 @@ struct WorkoutSummaryView: View {
                     .background(Color.uplift.accent, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
                     .foregroundStyle(Color.uplift.onAccent)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.neuPress)
         }
         .padding(.bottom, 12)
     }

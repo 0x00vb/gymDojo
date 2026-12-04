@@ -32,7 +32,7 @@ struct SearchField: View {
                         .frame(width: 36, height: 36)   // hit region; glyph stays 15pt
                         .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.neuPress)
                 .accessibilityLabel("Clear search")
             }
         }
@@ -40,7 +40,7 @@ struct SearchField: View {
         .padding(.vertical, 9)
         .background {
             RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .fill(Color.uplift.surface1)
+                .fill(.neuInset)
         }
     }
 }

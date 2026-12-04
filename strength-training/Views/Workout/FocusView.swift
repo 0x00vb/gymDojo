@@ -150,7 +150,7 @@ struct FocusView: View {
         } label: {
             // Matches CircleButton visuals; Menu owns the tap.
             ZStack {
-                Circle().fill(Color.uplift.surface1)
+                Circle().fill(.neuRaised)
                 Image(systemName: "ellipsis")
                     .font(.system(size: 16, weight: .semibold))
                     .foregroundStyle(Color.uplift.fg)
@@ -216,7 +216,7 @@ struct FocusView: View {
                 .background(Color.uplift.accent, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
                 .foregroundStyle(Color.uplift.onAccent)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.neuPress)
         }
         .padding(.bottom, 12)
     }

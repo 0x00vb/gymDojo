@@ -141,7 +141,7 @@ private struct ProgressDashboardContent: View {
         .padding(16)
         .background {
             RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .fill(Color.uplift.surface1)
+                .fill(.neuRaised)
         }
     }
 
@@ -179,7 +179,7 @@ private struct ProgressDashboardContent: View {
                     } label: {
                         LiftProgressRow(lift: lift)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.neuPress)
                 }
             }
         }
@@ -237,7 +237,7 @@ private struct LiftProgressRow: View {
         .padding(14)
         .background {
             RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .fill(Color.uplift.surface1)
+                .fill(.neuRaised)
         }
         .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
         .accessibilityElement(children: .ignore)
@@ -304,7 +304,7 @@ private struct VolumeAreaChart: View {
         .padding(16)
         .background {
             RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .fill(Color.uplift.surface1)
+                .fill(.neuRaised)
         }
     }
 }

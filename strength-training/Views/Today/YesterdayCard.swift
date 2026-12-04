@@ -53,7 +53,7 @@ struct YesterdayCard: View {
         .padding(14)
         .background {
             RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .fill(Color.uplift.surface1)
+                .fill(.neuRaised)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(cardAccessibilityLabel)

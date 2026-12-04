@@ -100,7 +100,7 @@ struct SessionDetailView: View {
         .padding(16)
         .background {
             RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .fill(Color.uplift.surface1)
+                .fill(.neuRaised)
         }
     }
 
@@ -219,7 +219,7 @@ private struct LiftCard: View {
                 } label: {
                     header(exercise)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.neuPress)
             }
 
             Rectangle().fill(Color.uplift.hairline).frame(height: 0.5)
@@ -235,7 +235,7 @@ private struct LiftCard: View {
         .padding(.vertical, 6)
         .background {
             RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .fill(Color.uplift.surface1)
+                .fill(.neuRaised)
         }
     }
 

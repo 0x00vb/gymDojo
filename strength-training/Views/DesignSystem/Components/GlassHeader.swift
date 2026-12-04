@@ -51,7 +51,7 @@ struct GlassHeader<Content: View>: View {
             VStack(spacing: 12) {
                 ForEach(0..<20) { i in
                     RoundedRectangle(cornerRadius: 16, style: .continuous)
-                        .fill(Color.uplift.surface1)
+                        .fill(.neuRaised)
                         .frame(height: 64)
                         .overlay(Text("Row \(i)").foregroundStyle(Color.uplift.fgMuted))
                 }

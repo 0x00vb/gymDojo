@@ -115,7 +115,7 @@ struct AddExerciseView: View {
                 .padding(.vertical, 12)
                 .background {
                     RoundedRectangle(cornerRadius: 14, style: .continuous)
-                        .fill(Color.uplift.surface1)
+                        .fill(.neuRaised)
                 }
         }
     }

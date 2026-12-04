@@ -110,7 +110,7 @@ struct PRCelebrationView: View {
                         .background(Color.uplift.fg, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                         .foregroundStyle(Color.uplift.bg)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.neuPress)
                 .padding(.horizontal, 20)
                 .padding(.bottom, 24)
             }
@@ -167,7 +167,7 @@ struct PRCelebrationView: View {
         .padding(16)
         .background {
             RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .fill(Color.uplift.surface1)
+                .fill(.neuRaised)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(

@@ -77,7 +77,7 @@ struct PrevSessionsStrip: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .background {
                 RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .fill(Color.uplift.surface1)
+                    .fill(.neuRaised)
             }
             .padding(.horizontal, 20)
     }

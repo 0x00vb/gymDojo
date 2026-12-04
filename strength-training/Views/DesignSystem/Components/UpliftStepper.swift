@@ -8,7 +8,7 @@ import SwiftUI
 /// +/- stepper for weight and reps inputs.
 ///
 /// Two visual states:
-/// - **neutral** — surface1 card, white value, "± step" hint
+/// - **neutral** — inset well, fg value, "± step" hint
 /// - **target dress** (`targetDelta != nil`) — accent-washed card + border,
 ///   "↑ TARGET <LABEL>" overline (green arrow, accent text), accent value,
 ///   green delta line ("+5 lb") replacing the hint.
@@ -30,7 +30,10 @@ struct UpliftStepper: View {
     var icon: String? = nil            // corner glyph, e.g. "scalemass.fill"
     var iconTint: Color = .uplift.fgMuted
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     @State private var holdTask: Task<Void, Never>?
+    @State private var pressedSymbol: String?
 
     private var isTarget: Bool { targetDelta != nil }
 
@@ -54,7 +57,11 @@ struct UpliftStepper: View {
         .frame(maxWidth: .infinity)
         .background {
             RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .fill(isTarget ? Color.uplift.accent.opacity(0.10) : Color.uplift.surface1)
+                .fill(.neuInset)
+                .overlay {
+                    RoundedRectangle(cornerRadius: 18, style: .continuous)
+                        .fill(Color.uplift.accent.opacity(isTarget ? 0.10 : 0))
+                }
         }
         .overlay {
             RoundedRectangle(cornerRadius: 18, style: .continuous)
@@ -117,7 +124,13 @@ struct UpliftStepper: View {
             .font(.system(size: 18, weight: .medium))
             .foregroundStyle(isTarget ? Color.uplift.accent : Color.uplift.fg)
             .frame(width: 44, height: 44)
-            .background { Circle().fill(isTarget ? Color.uplift.accentSoft : Color.uplift.surface2) }
+            .background {
+                Circle().fill(.neuRaised)
+                    .overlay { Circle().fill(isTarget ? Color.uplift.accentSoft : .clear) }
+            }
+            .environment(\.neuPressed, pressedSymbol == symbol)
+            .scaleEffect(pressedSymbol == symbol && !reduceMotion ? 0.94 : 1)
+            .animation(.timingCurve(0.23, 1, 0.32, 1, duration: 0.16), value: pressedSymbol)
             .contentShape(Circle())
             .accessibilityLabel(symbol == "plus" ? "Increase \(label)" : "Decrease \(label)")
             .accessibilityValue(StepperLogic.format(value))
@@ -126,7 +139,10 @@ struct UpliftStepper: View {
             .gesture(
                 DragGesture(minimumDistance: 0)
                     .onChanged { _ in
-                        if holdTask == nil { startHold(action) }
+                        if holdTask == nil {
+                            pressedSymbol = symbol
+                            startHold(action)
+                        }
                     }
                     .onEnded { _ in stopHold() }
             )
@@ -156,6 +172,7 @@ struct UpliftStepper: View {
     private func stopHold() {
         holdTask?.cancel()
         holdTask = nil
+        pressedSymbol = nil
     }
 }
 

@@ -19,10 +19,11 @@ struct FilterChip: View {
                 .padding(.horizontal, 14)
                 .padding(.vertical, 7)
                 .background {
-                    Capsule().fill(isSelected ? Color.uplift.accent : Color.uplift.surface1)
+                    Capsule().fill(.neuRaised)
+                        .overlay { Capsule().fill(isSelected ? Color.uplift.accent : .clear) }
                 }
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.neuPress)
         .accessibilityAddTraits(isSelected ? [.isSelected] : [])
     }
 }

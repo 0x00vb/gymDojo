@@ -81,7 +81,7 @@ private struct StatLayout: View {
             Stat(label: "PRs", value: "2", tone: .uplift.pr)
         }
         .padding(16)
-        .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Color.uplift.surface1))
+        .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(.neuRaised))
 
         // Summary strip (history pattern)
         HStack(spacing: 12) {
@@ -92,7 +92,7 @@ private struct StatLayout: View {
             SummaryStat(label: "PRs", value: "6", tone: .uplift.pr)
         }
         .padding(16)
-        .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Color.uplift.surface1))
+        .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(.neuRaised))
 
         // 2×2 grid (workout summary pattern)
         LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 20) {
@@ -102,7 +102,7 @@ private struct StatLayout: View {
             BigStat(label: "PRs", value: "1", tone: .uplift.pr)
         }
         .padding(18)
-        .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(Color.uplift.surface1))
+        .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(.neuRaised))
     }
     .padding(20)
     .background(Color.uplift.bgElev)

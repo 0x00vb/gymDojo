@@ -16,7 +16,7 @@ struct CircleButton: View {
     var body: some View {
         Button(action: action) {
             ZStack {
-                Circle().fill(Color.uplift.surface1)
+                Circle().fill(.neuRaised)
                 Image(systemName: icon)
                     .font(.system(size: size * 0.5 - 2, weight: .semibold))
                     .foregroundStyle(Color.uplift.fg)
@@ -25,7 +25,7 @@ struct CircleButton: View {
             .frame(minWidth: 44, minHeight: 44)   // HIG-safe tap target
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.neuPress)
         .accessibilityLabel(accessibilityLabel)
     }
 }

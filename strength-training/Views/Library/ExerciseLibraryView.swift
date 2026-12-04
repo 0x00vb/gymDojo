@@ -36,7 +36,7 @@ struct ExerciseLibraryView: View {
                                 LibraryRow(exercise: exercise)
                                     .listRowBackground(
                                         RoundedRectangle(cornerRadius: 16, style: .continuous)
-                                            .fill(Color.uplift.surface1)
+                                            .fill(.neuRaised)
                                             .padding(.vertical, 2)
                                             .padding(.horizontal, 20)
                                     )

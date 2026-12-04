@@ -54,7 +54,7 @@ struct DayPickerCard: View {
             .background {
                 ZStack(alignment: .topTrailing) {
                     RoundedRectangle(cornerRadius: 18, style: .continuous)
-                        .fill(Color.uplift.surface1)
+                        .fill(.neuRaised)
                     if isSelected {
                         // top-right radial accent glow
                         RadialGradient(
@@ -71,7 +71,7 @@ struct DayPickerCard: View {
             }
             .contentShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.neuPress)
         .animation(.easeInOut(duration: 0.15), value: isSelected)
         .accessibilityLabel(accessibilityText)
         .accessibilityAddTraits(isSelected ? [.isSelected] : [])

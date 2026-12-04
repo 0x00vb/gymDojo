@@ -190,7 +190,7 @@ struct TodayView: View {
             .background(Color.uplift.accent, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
             .foregroundStyle(Color.uplift.onAccent)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.neuPress)
     }
 
     private func startTapped() {
@@ -217,7 +217,7 @@ struct TodayView: View {
                 .padding(.vertical, 12)
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.neuPress)
     }
 
     @ViewBuilder
@@ -234,7 +234,7 @@ struct TodayView: View {
                     prCount: SessionMath.e1RMPRCount(for: recent, allSessions: completedSessions)
                 )
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.neuPress)
         }
     }
 
