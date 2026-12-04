@@ -55,7 +55,7 @@ struct NeuPressStyle: ButtonStyle {
             .environment(\.neuPressed, pressed)
             .scaleEffect(pressed && !reduceMotion ? 0.97 : 1)
             .opacity(pressed && reduceMotion ? 0.8 : 1)
-            .animation(Motion.press, value: pressed)
+            .animation(Motion.press, value: pressed)   // design-ok: press scale already swaps for a dim under Reduce Motion
     }
 }
 

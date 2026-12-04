@@ -272,7 +272,7 @@ private struct VolumeAreaChart: View {
                 Chart(data) { point in
                     AreaMark(x: .value("Date", point.date), y: .value("Volume", point.value))
                         .foregroundStyle(
-                            LinearGradient(
+                            LinearGradient(   // design-ok: chart area fill encodes the series
                                 colors: [Color.uplift.accent.opacity(0.4), Color.uplift.accent.opacity(0)],
                                 startPoint: .top, endPoint: .bottom
                             )

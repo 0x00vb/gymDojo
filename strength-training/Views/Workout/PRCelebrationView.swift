@@ -65,7 +65,7 @@ struct PRCelebrationView: View {
                 .accessibilityHidden(true)
 
                 Text("Personal record")
-                    .font(.uplift.text(12, weight: .semibold))
+                    .font(.uplift.text(13, weight: .semibold))
                     .foregroundStyle(Color.uplift.pr)
                     .padding(.top, 8)
 

@@ -21,7 +21,7 @@ struct GlassHeader<Content: View>: View {
                 Rectangle()
                     .fill(.ultraThinMaterial)
                     .overlay {
-                        LinearGradient(
+                        LinearGradient(   // design-ok: header fade so content scrolls under the glass
                             stops: [
                                 .init(color: Color.uplift.bgElev.opacity(0.85), location: 0),
                                 .init(color: Color.uplift.bgElev.opacity(0.55), location: 0.7),
@@ -31,10 +31,10 @@ struct GlassHeader<Content: View>: View {
                         )
                     }
                     .mask {
-                        LinearGradient(
+                        LinearGradient(   // design-ok: header fade so content scrolls under the glass
                             stops: [
-                                .init(color: .black, location: 0),
-                                .init(color: .black, location: 0.7),
+                                .init(color: .black, location: 0),   // design-ok: mask alpha, not a color
+                                .init(color: .black, location: 0.7),   // design-ok: mask alpha, not a color
                                 .init(color: .clear, location: 1),
                             ],
                             startPoint: .top, endPoint: .bottom
@@ -64,7 +64,7 @@ struct GlassHeader<Content: View>: View {
         GlassHeader {
             CircleButton(icon: "chevron.down", accessibilityLabel: "Minimize") {}
             Spacer()
-            Text("LEG DAY")
+            Text("Legs")
                 .font(.uplift.text(13, weight: .semibold))
                 .foregroundStyle(Color.uplift.fgMuted)
             Spacer()

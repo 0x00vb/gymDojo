@@ -70,7 +70,7 @@ struct ExerciseListRow: View {
         } else if let targetWeight {
             return setsPrefix + Text(StepperLogic.format(targetWeight)).foregroundColor(.uplift.weightTint)
         }
-        return setsPrefix + Text("—").foregroundColor(.uplift.fgMuted)
+        return setsPrefix
     }
 
     private var accessibilitySubtitle: String {

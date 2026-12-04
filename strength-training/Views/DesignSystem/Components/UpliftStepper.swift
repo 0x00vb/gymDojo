@@ -10,7 +10,7 @@ import SwiftUI
 /// Two visual states:
 /// - **neutral** — inset well, fg value, "± step" hint
 /// - **target dress** (`targetDelta != nil`) — accent-washed card + border,
-///   "↑ TARGET <LABEL>" overline (green arrow, accent text), accent value,
+///   "↑ <Label>" (green arrow, accent text), accent value,
 ///   green delta line ("+5 lb") replacing the hint.
 ///
 /// The −/+ buttons are never solid accent; in the target dress they take an
@@ -84,6 +84,7 @@ struct UpliftStepper: View {
         }
         .lineLimit(1)
         .minimumScaleFactor(0.8)
+        .accessibilityElement(children: .ignore)
         .accessibilityLabel(isTarget ? "Target \(fullLabel)" : fullLabel)
     }
 
@@ -117,7 +118,7 @@ struct UpliftStepper: View {
             }
             .environment(\.neuPressed, pressedSymbol == symbol)
             .scaleEffect(pressedSymbol == symbol && !reduceMotion ? 0.94 : 1)
-            .animation(Motion.press, value: pressedSymbol)
+            .animation(Motion.press, value: pressedSymbol)   // design-ok: press scale already swaps for a dim under Reduce Motion
             .contentShape(Circle())
             .accessibilityLabel(symbol == "plus" ? "Increase \(label)" : "Decrease \(label)")
             .accessibilityValue(StepperLogic.format(value))

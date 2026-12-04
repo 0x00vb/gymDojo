@@ -33,8 +33,6 @@ struct Num: View {
             .kerning(size >= 36 ? -1.0 : -0.5)
             .foregroundStyle(color)
             .lineLimit(1)
-            .contentTransition(.numericText())
-            .motion(Motion.press, value: text)
     }
 }
 

@@ -36,7 +36,7 @@ struct E1RMTrendChart: View {
                             .symbolSize(120)
                             .foregroundStyle(Color.uplift.pr)
                             .annotation(position: .top, spacing: 4) {
-                                Text("PR")
+                                Text("PR")   // design-ok: acronym
                                     .font(.uplift.text(10, weight: .bold))
                                     .foregroundStyle(Color.uplift.pr)
                             }

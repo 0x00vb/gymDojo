@@ -94,13 +94,6 @@ final class DayExercise {
 struct DayStyle: Hashable {
     let name: String
     let palette: DayPalette
-
-    /// One or two letters for the day badge: "Push" → "P", "Upper Body" → "UB".
-    var monogram: String {
-        let words = name.split(whereSeparator: \.isWhitespace).prefix(2)
-        let letters = words.compactMap(\.first).map(String.init).joined()
-        return letters.isEmpty ? "·" : letters.uppercased()
-    }
 }
 
 enum DayPalette: Int, CaseIterable, Codable, Identifiable {

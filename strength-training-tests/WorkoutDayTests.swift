@@ -93,12 +93,6 @@ final class WorkoutDayTests: XCTestCase {
         XCTAssertEqual(push.orderedExercises.map(\.name), ["Fly"])
     }
 
-    func test_monogram() {
-        XCTAssertEqual(DayStyle(name: "Push", palette: .rose).monogram, "P")
-        XCTAssertEqual(DayStyle(name: "upper body day", palette: .rose).monogram, "UB")
-        XCTAssertEqual(DayStyle(name: "  ", palette: .rose).monogram, "·")
-    }
-
     func test_nextPalette_prefersUnusedColors() {
         XCTAssertEqual(DayPalette.next(after: [.rose, .blue]), .violet)
         XCTAssertEqual(DayPalette.next(after: DayPalette.allCases), .rose)

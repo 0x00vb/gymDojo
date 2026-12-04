@@ -89,6 +89,6 @@ extension DayPalette {
         }
     }
 
-    /// Ink at wash strength, behind monograms and tags.
+    /// Ink at wash strength, behind badges and tags.
     var wash: Color { ink.opacity(0.14) }
 }

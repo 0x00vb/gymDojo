@@ -28,11 +28,11 @@ struct PrevSessionsStrip: View {
             .mask {
                 // Long leading fade: older cards stay mostly hidden — full
                 // opacity only over the trailing (most recent) quarter.
-                LinearGradient(
+                LinearGradient(   // design-ok: mask fading older sessions
                     stops: [
                         .init(color: .clear, location: 0),
-                        .init(color: .black, location: 0.75),
-                        .init(color: .black, location: 1),
+                        .init(color: .black, location: 0.75),   // design-ok: mask alpha, not a color
+                        .init(color: .black, location: 1),   // design-ok: mask alpha, not a color
                     ],
                     startPoint: .leading, endPoint: .trailing
                 )

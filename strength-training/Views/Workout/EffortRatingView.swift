@@ -83,7 +83,7 @@ struct EffortRatingView: View {
                             .overlay(alignment: .center) {
                                 if isSelected {
                                     Capsule()
-                                        .fill(.white.opacity(0.9))
+                                        .fill(.white.opacity(0.9))   // design-ok: marker on a solid effort color
                                         .frame(width: 4, height: min(height * 0.4, 30))
                                 }
                             }
@@ -138,7 +138,7 @@ struct EffortRatingView: View {
             .foregroundStyle(Color.uplift.fgMuted)
             .padding(.bottom, 12)
         }
-        .background(backgroundGradient)
+        .background(Color.uplift.bgElev)
         .presentationDetents([.medium])
         .interactiveDismissDisabled()
     }
@@ -160,17 +160,4 @@ struct EffortRatingView: View {
 
     /// Section boundaries: after bar 3, 6, and 8
     private let sectionBreaks: Set<Int> = [3, 6, 8]
-
-    private var backgroundGradient: some ShapeStyle {
-        if let rating = selectedRating {
-            return AnyShapeStyle(
-                LinearGradient(
-                    colors: [EffortScale.color(for: rating).opacity(0.3), Color.uplift.bgElev],
-                    startPoint: .top,
-                    endPoint: .bottom
-                )
-            )
-        }
-        return AnyShapeStyle(Color.uplift.bgElev)
-    }
 }

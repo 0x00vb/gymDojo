@@ -42,10 +42,10 @@ struct FocusSetsCard: View {
 
     private var header: some View {
         HStack {
-            Text("SET")
+            Text("Set")
             Spacer()
-            Text("WEIGHT").frame(width: 64, alignment: .trailing)
-            Text("REPS").frame(width: 48, alignment: .trailing)
+            Text("Weight").frame(width: 64, alignment: .trailing)
+            Text("Reps").frame(width: 48, alignment: .trailing)
         }
         .font(.uplift.text(13, weight: .semibold))
         .foregroundStyle(Color.uplift.fgMuted)

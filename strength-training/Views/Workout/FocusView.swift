@@ -86,7 +86,7 @@ struct FocusView: View {
                 .padding(.top, 8)
                 .background {
                     // Content fades out under the sticky footer
-                    LinearGradient(
+                    LinearGradient(   // design-ok: content fades under the sticky footer
                         colors: [Color.uplift.bgElev.opacity(0), Color.uplift.bgElev],
                         startPoint: .top, endPoint: .bottom
                     )
